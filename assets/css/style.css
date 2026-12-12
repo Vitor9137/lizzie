@@ -265,13 +265,13 @@ ul, ol { list-style: none; }
 .manifesto__base em { color: rgba(230, 105, 55, .2); }
 .manifesto__tinta { position: absolute; inset: 0; color: var(--tinta); }
 .manifesto__tinta > span { clip-path: inset(-.2em 100% -.35em 0); transition: clip-path var(--dur) cubic-bezier(.65, 0, .35, 1) var(--atraso); }
-.manifesto__tinta > .m1 { --dur: 1.8s; --atraso: .3s; }
-.manifesto__tinta > .m2 { --dur: .7s; --atraso: 2.2s; }
-.manifesto__tinta > .m3 { --dur: 1.5s; --atraso: 3.1s; }
+.manifesto__tinta > .m1 { --dur: .7s; --atraso: .05s; }
+.manifesto__tinta > .m2 { --dur: .35s; --atraso: .6s; }
+.manifesto__tinta > .m3 { --dur: .6s; --atraso: .8s; }
 .manifesto.is-in .manifesto__tinta > span { clip-path: inset(-.2em 0 -.35em 0); }
 .manifesto__tinta em { color: var(--laranja); }
 .manifesto__assina { display: flex; align-items: center; gap: clamp(18px, 2vw, 28px); margin-top: clamp(36px, 5vh, 56px); }
-.manifesto__assina[data-rev] { --d: 4.4s; }
+.manifesto__assina[data-rev] { --d: 1s; }
 .manifesto__assina img { width: clamp(120px, 11vw, 168px); aspect-ratio: 4 / 5; height: auto; object-fit: cover; object-position: 50% 18%; border: var(--linha); }
 .manifesto__assina p { display: flex; flex-direction: column; gap: 6px; }
 .manifesto__assina .assinatura { margin: 0; font-size: clamp(48px, 4.4vw, 66px); line-height: 1; }

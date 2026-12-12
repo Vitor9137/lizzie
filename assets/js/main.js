@@ -465,31 +465,26 @@
     }), { threshold: [0, .1, .2, .3, .45, .6, .8] }).observe(el);
   };
 
-  // 3 · trilho: para em cada etapa, anda uma carta, e no fim volta ao começo
+  // 3 · trilho: desliza direto até a última etapa, segura um instante e volta ao começo
   const trilho = $('.trilho');
   const dica = $('.dica');
   let medirTrilho = () => {};
   if (trilho && !reduce) {
-    const PARADA = 2600, PASSO = 900, FIM = 3000, VOLTA = 1600;
-    let m = { viagem: 0, passo: 1, n: 0 };
+    const INICIO = 500, FIM = 1600, VOLTA = 900, VELOCIDADE = .24; // px por ms na ida
+    let m = { viagem: 0, n: 0, ida: 1 };
     medirTrilho = () => {
-      const c = trilho.children;
       const viagem = Math.max(0, trilho.scrollWidth - innerWidth);
-      const passo = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 1;
-      m = { viagem, passo, n: viagem > 0 ? Math.ceil(viagem / passo - .05) : 0 };
+      m = { viagem, n: viagem > 0 ? 1 : 0, ida: Math.max(2200, viagem / VELOCIDADE) };
       if (dica) dica.hidden = m.n === 0;
     };
     const posicao = (t) => {
       if (!m.n) return 0;
-      const S = PARADA + PASSO, ida = m.n * S, ciclo = ida + FIM + VOLTA;
+      const ciclo = INICIO + m.ida + FIM + VOLTA;
       const q = t % ciclo;
-      if (q < ida) {
-        const k = Math.floor(q / S), r = q - k * S;
-        const a = Math.min(k * m.passo, m.viagem), b = Math.min((k + 1) * m.passo, m.viagem);
-        return r < PARADA ? a : lerp(a, b, vaiVem((r - PARADA) / PASSO));
-      }
-      if (q < ida + FIM) return m.viagem;
-      return lerp(m.viagem, 0, vaiVem((q - ida - FIM) / VOLTA));
+      if (q < INICIO) return 0;
+      if (q < INICIO + m.ida) return m.viagem * vaiVem((q - INICIO) / m.ida);
+      if (q < INICIO + m.ida + FIM) return m.viagem;
+      return lerp(m.viagem, 0, vaiVem((q - INICIO - m.ida - FIM) / VOLTA));
     };
     const rel = relogio((t) => {
       const x = posicao(t);
@@ -534,7 +529,7 @@
       c.el.classList.toggle('is-pendente', !ok);
     });
   };
-  const POP_MS = 10000;
+  const POP_MS = 3200;
   const aplicarPop = (pp) => {
     const entra = suave(seg(pp, 0, .12));
     raiz.setProperty('--packet-alpha', seg(pp, 0, .08).toFixed(3));
