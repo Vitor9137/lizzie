@@ -170,11 +170,34 @@
     }
   };
 
+  // legenda da capa: explica, em tempo real, o que os traços estão fazendo
+  const CAOS_MS = 2600, ORDEM_MS = 4200;
+  const legenda = $('.hero__legenda');
+  const faseTxt = legenda && $('.hero__fase', legenda);
+  const FASES = [
+    'Hoje, cada tarefa corre para um lado, e tudo acaba voltando para você.',
+    'Com método, cada coisa encontra seu caminho: processos, pessoas e tecnologia.',
+    'Juntas, as três frentes viram uma operação que anda sem depender de você.',
+  ];
+  let faseLeg = 0, progLeg = -1;
+  const legendaFase = (f, prog) => {
+    if (!legenda) return;
+    if (Math.abs(prog - progLeg) > .002) { legenda.style.setProperty('--prog', prog.toFixed(3)); progLeg = prog; }
+    if (f === faseLeg) return;
+    faseLeg = f;
+    legenda.dataset.fase = f;
+    if (reduce) { faseTxt.textContent = FASES[f]; return; }
+    faseTxt.classList.add('is-trocando');
+    setTimeout(() => { faseTxt.textContent = FASES[faseLeg]; faseTxt.classList.remove('is-trocando'); }, 250);
+  };
+
   const desenharCampo = (tempo) => {
     if (!campoDados) return;
     const { ctx, w, h, tracos, PTS } = campoDados;
     // da bagunça à ordem nos primeiros segundos, sem depender da rolagem
-    const e = reduce ? 1 : suave(clamp((tempo - campoInicio - 1400) / 3600));
+    const decorrido = tempo - campoInicio;
+    const e = reduce ? 1 : suave(clamp((decorrido - CAOS_MS) / ORDEM_MS));
+    legendaFase(reduce ? 2 : (e < .02 ? 0 : e < .97 ? 1 : 2), reduce ? 1 : clamp(decorrido / (CAOS_MS + ORDEM_MS)));
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = 'round';
     tracos.forEach(tr => {
@@ -211,6 +234,11 @@
     if (!campoInicio) campoInicio = performance.now();
     requestAnimationFrame(loopCampo);
   };
+  const rever = $('.hero__rever');
+  if (rever) {
+    if (reduce) rever.hidden = true;
+    rever.addEventListener('click', () => { campoInicio = performance.now(); iniciarCampo(); });
+  }
   if (campo) {
     new IntersectionObserver(([e]) => { campoVisivel = e.isIntersecting; if (campoVisivel) iniciarCampo(); }).observe(hero);
   }

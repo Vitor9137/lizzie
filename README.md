@@ -11,7 +11,8 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
 
 - **Capa** (tela normal, sem prender a rolagem):
   - Texto à esquerda ("Se tudo passa por você, sua empresa não tem processo. **Tem você.**"), foto da Lizziê à direita com o selo "Parceira oficial Omie".
-  - Atrás, traços laranja, rosa e amarelo começam embolados e, nos primeiros segundos, convergem em três fluxos que entram na foto. É o desenho do símbolo da marca. Os traços somem atrás do texto para não atrapalhar a leitura.
+  - Atrás, traços laranja, rosa e amarelo começam embolados e, nos primeiros segundos, convergem em três fluxos que entram na foto. É o desenho do símbolo da marca. Os traços ficam mais fracos atrás do texto para não atrapalhar a leitura.
+  - Uma legenda sobre a foto explica o que está acontecendo: cada cor é uma frente (laranja processos, rosa pessoas, amarelo tecnologia), e a frase muda com a animação ("Hoje, cada tarefa corre para um lado…", "Com método, cada coisa encontra seu caminho…", "Juntas, as três frentes viram uma operação que anda sem depender de você."). Tem barra de progresso e botão "Ver de novo". Os textos ficam em `FASES`, no `main.js`.
 - **Manifesto**: a frase em três tempos aparece em contorno (rascunho) e se preenche de tinta de cima para baixo, com a assinatura da Lizziê.
 - **Etapas da consultoria**:
   - As 7 etapas são cartões que andam na horizontal enquanto a pessoa rola para baixo.
