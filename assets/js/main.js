@@ -11,6 +11,7 @@
   const seg = (p, a, b) => clamp((p - a) / (b - a));
   const suave = (t) => 1 - Math.pow(1 - t, 3);
   const lerp = (a, b, t) => a + (b - a) * t;
+  const vaiVem = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const DPR = Math.min(2, window.devicePixelRatio || 1);
 
   /* ---------- Configuração ---------- */
@@ -509,6 +510,43 @@
       trilho.classList.remove('is-arrastando');
       trilho.scrollTo({ left: Math.min(alvo, fim()), behavior: reduce ? 'auto' : 'smooth' });
     });
+    // passeio automático, uma vez só: vai até a última etapa e volta para a primeira.
+    // Qualquer toque, arraste, roda do mouse ou seta interrompe e a pessoa assume.
+    const IDA = 2300, SEGURA = 450, VOLTA = 1000;
+    let passeio = 0;
+    const fimReal = () => {
+      // offsetLeft ignora o transform da abertura, então dá o fim já com os cartões no lugar
+      const c = trilho.children, est = getComputedStyle(trilho);
+      if (!c.length) return 0;
+      const ult = c[c.length - 1];
+      return Math.max(0, ult.offsetLeft + ult.offsetWidth - c[0].offsetLeft
+        + parseFloat(est.paddingLeft) + parseFloat(est.paddingRight) - trilho.clientWidth);
+    };
+    const pararPasseio = () => {
+      if (!passeio) return;
+      cancelAnimationFrame(passeio); passeio = 0;
+      trilho.classList.remove('is-passeio');
+    };
+    const passear = () => {
+      const f = fimReal();
+      if (f <= 2) return;
+      trilho.classList.add('is-passeio');
+      const t0 = performance.now();
+      const quadro = (agora) => {
+        const t = agora - t0;
+        let x;
+        if (t < IDA) x = f * vaiVem(t / IDA);
+        else if (t < IDA + SEGURA) x = f;
+        else if (t < IDA + SEGURA + VOLTA) x = f * (1 - vaiVem((t - IDA - SEGURA) / VOLTA));
+        else { trilho.scrollLeft = 0; pararPasseio(); return; }
+        trilho.scrollLeft = x;
+        passeio = requestAnimationFrame(quadro);
+      };
+      passeio = requestAnimationFrame(quadro);
+    };
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(ev => trilho.addEventListener(ev, pararPasseio, { passive: true }));
+    [antes, depois].forEach(b => b && b.addEventListener('pointerdown', pararPasseio));
+
     medirTrilho();
     // abre assim que o topo dos cartões entra na tela, sem precisar parar em cima
     if (reduce) trilho.classList.add('is-aberto');
@@ -517,6 +555,8 @@
       trilho.classList.add('is-aberto'); o.disconnect();
       // enquanto os cartões chegam, eles alargam a área rolável: mede de novo no fim
       setTimeout(medirTrilho, 1600);
+      // o passeio começa enquanto os últimos cartões ainda chegam: vira um movimento só
+      setTimeout(passear, 650);
     }), { rootMargin: '0px 0px -12% 0px' }).observe(trilho);
   }
 

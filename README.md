@@ -15,7 +15,7 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
   - Uma legenda sobre a foto explica o que está acontecendo: cada cor é uma frente (laranja processos, rosa pessoas, amarelo tecnologia), e a frase muda com a animação ("Hoje, cada tarefa corre para um lado…", "Com método, cada coisa encontra seu caminho…", "Juntas, as três frentes viram uma operação que anda sem depender de você."). Tem barra de progresso e botão "Ver de novo". Os textos ficam em `FASES`, no `main.js`.
 - **Manifesto**: a frase em três tempos aparece bem clara (rascunho) e a tinta escreve cada parte sozinha, da esquerda para a direita. Depois entra a assinatura da Lizziê, com foto em retrato.
 - **Etapas da consultoria**:
-  - As 7 etapas são um carrossel. Quando a seção entra na tela, os cartões chegam da direita para a esquerda, um logo atrás do outro (cerca de 1 s), sem precisar parar em cima.
+  - As 7 etapas são um carrossel. Quando a seção entra na tela, os cartões chegam da direita para a esquerda e, no mesmo movimento, o carrossel passeia sozinho até a última etapa e volta para a primeira (cerca de 4 s, uma vez só). Qualquer toque, arraste ou seta interrompe o passeio.
   - Depois, a pessoa navega pelas setas, arrastando com o mouse, deslizando o dedo ou pelas setas do teclado. Cada cartão encaixa no lugar. Em telas onde todos cabem, as setas somem.
   - O fluxograma de cada cartão vai da bagunça (etapa 1) à ordem (etapa 7).
 - **O POP que se escreve**:

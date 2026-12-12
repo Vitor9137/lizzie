@@ -300,6 +300,7 @@ ul, ol { list-style: none; }
 .trilho::-webkit-scrollbar { display: none; }
 /* antes de abrir, nada rola: os cartões ainda estão fora do lugar */
 .trilho:not(.is-aberto) { overflow-x: hidden; scroll-snap-type: none; }
+.trilho.is-passeio { scroll-snap-type: none; }
 .trilho.is-arrastando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .trilho:focus-visible { outline: 2px solid var(--laranja); outline-offset: -2px; }
 .carta { flex: 0 0 clamp(250px, 26vw, 330px); border: var(--linha); background: var(--papel); display: flex; flex-direction: column; scroll-snap-align: start; }
