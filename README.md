@@ -5,57 +5,69 @@ Site estático (HTML + CSS + JS, sem dependências) de uma página só, montado 
 Para ver, abra `index.html` no navegador.
 
 ## Estrutura
-Tudo fica em `index.html`, nesta ordem:
+Tudo fica em `index.html`. A página tem cinco **palcos fixos**: a tela para enquanto a pessoa rola, e o conteúdo se transforma com a rolagem. Entre eles e depois deles vêm seções comuns.
 
-Cabeçalho → Capa → Selos → 01 As cenas → 02 O avesso da operação → 03 O que muda → 04 Método 360 → 05 Raio-X → 06 Serviços → 07 Sem surpresa (e depoimentos) → 08 Podcast → 09 Sobre → 10 Perguntas → 11 Diagnóstico (formulário) → Rodapé.
+Ordem: Cabeçalho → **Capa** (palco) → **Manifesto** (palco) → As cenas → O avesso da operação → **Etapas da consultoria** (palco) → **O POP que se escreve** (palco) → **Três frentes** (palco) → Método 360 → Qual caminho é o seu → Raio-X → Depoimentos → Podcast → Sobre → Perguntas → Diagnóstico (formulário) → Rodapé.
 
-- **Uma ação só**: todos os botões levam a `#diagnostico`. O WhatsApp aparece como alternativa (no formulário, no rodapé e no botão flutuante).
-- **Menu**: âncoras para O avesso, Método 360, Raio-X, Serviços e Sobre. O item da seção visível fica marcado. No celular, o menu abre em tela cheia.
-- **O avesso da operação** (assinatura visual do site): o diagrama é desenhado pelo `main.js` (`LAYOUTS`).
+- **Capa**:
+  - Traços coloridos começam embolados e, com a rolagem, se alinham em três fluxos que convergem (Processos, Pessoas, Tecnologia). É o desenho do símbolo da marca.
+  - A frase "Se tudo passa por você, sua empresa não tem processo. **Tem você.**" sobe, diminui e some.
+  - "Tem você." é um cartaz cujo tamanho é calculado pelo número de letras, para nunca quebrar linha nem vazar.
+- **Manifesto**: a frase aparece em cinza e se preenche de tinta de baixo para cima.
+- **Etapas da consultoria**:
+  - As 7 etapas são cartões que andam na horizontal enquanto a pessoa rola para baixo.
+  - O fluxograma de cada cartão vai da bagunça (etapa 1) à ordem (etapa 7).
+- **O POP que se escreve**:
+  - Um POP de exemplo ("Faturamento") se monta sozinho: o fluxograma se desenha, os campos saem de "pendente" e ganham responsável, indicador e data de revisão.
+  - Os quatro marcos à esquerda acendem em sequência e a linha de status muda.
+  - No fim, a "via do dono · aprovar tudo" se destaca do papel pelo picote.
+- **Três frentes**: curvas de nível em paralaxe. Processos, Pessoas e Tecnologia se revezam em destaque conforme a rolagem.
+- **O avesso da operação**: diagrama antes/depois desenhado pelo `main.js` (`LAYOUTS`).
   - **Antes**: as seis áreas ligadas ao dono, com avisos de "aguardando você".
   - **Depois**: as mesmas áreas em fluxo, com o dono acompanhando por indicadores.
-  - Ao entrar na tela, o diagrama mostra o antes e vira sozinho para o depois uma vez. Os botões Antes/Depois controlam a troca.
-  - Há duas versões: uma horizontal (desktop) e uma vertical (até 700 px).
-  - O verde `#1F7A5A` aparece só no "depois", como manda o guia de marca.
-- **Método 360**: as 7 etapas são abas acessíveis (setas do teclado funcionam). Os textos ficam em `ETAPAS`, no `main.js`. A troca é automática a cada 7 s enquanto a seção está visível e para no primeiro clique.
-- **Raio-X**: 3 abas no formato da marca (a cena, onde escapava, o conserto). Os textos ficam em `CASOS`, no `main.js`. O primeiro caso vai no HTML, para quem está sem JS.
-- **Formulário**: qualifica pelo ICP do briefing (quem aprova quase tudo, se usa ERP, o que mais trava). Os links "Quero..." de Serviços já escolhem o assunto no formulário.
+  - Vira sozinho para o depois uma vez. Há versão horizontal (desktop) e vertical (até 700 px).
+- **Método 360**: apresentado como o que ele é no site oficial: programa online em grupo, de 8 semanas, com Isabela Reis. O botão leva para https://metodo360.site/. A consultoria (as 7 etapas) é outra coisa, e o FAQ explica a diferença.
+- **Qual caminho é o seu**: tabela com Consultoria, Treinamentos, Omie e Método 360 (formato, pra quem, próximo passo). Sem preços.
+- **Raio-X**: 3 abas no formato da marca (a cena, onde escapava, o conserto). Os textos ficam em `CASOS`, no `main.js`.
+- **Formulário**: qualifica pelo ICP do briefing (quem aprova quase tudo, se usa ERP, o que mais trava). Os links "Quero..." já escolhem o assunto.
+- **Uma ação principal**: os botões levam a `#diagnostico`. O WhatsApp aparece como alternativa (no formulário, no rodapé e no botão flutuante).
+
+### Como os palcos funcionam (para quem for mexer)
+- Cada palco é uma `section.stage` alta (240 a 420 `svh`) com um `.pin` dentro, em `position: sticky`.
+- Um único manipulador de rolagem no `main.js` (com `requestAnimationFrame`) calcula o progresso de cada palco, de 0 a 1, e escreve variáveis CSS em `:root` (`--hero-type-y`, `--manifesto-wipe`, `--rail-x`, `--packet-*`, `--season-*`). O resto é CSS.
+- Os desenhos (traços da capa, placas das etapas, fluxograma do POP, curvas de nível) são `<canvas>` gerados com semente fixa, então saem iguais a cada visita.
+- Texto do DOM só é reescrito quando a fase muda (POP e frentes), não a cada quadro.
 
 ## Visual
-- **Conceito**: "o avesso da operação", ou seja, planta baixa, setas e fluxos.
-  - Fundo quadriculado (`.grade`), moldura deslocada e cotas em volta da foto da capa.
-  - Notas com marcador laranja, como numa planta comentada.
-  - Grifo amarelo nos títulos, como marca-texto num documento revisado.
+- **Conceito**: "da bagunça ao fluxo". Cada palco mostra a mesma ideia: o que está embolado na cabeça do dono vira processo.
+  - Linhas de 1,5 px na cor da tinta, cantos retos, sem sombra.
   - Nada de engrenagem, lâmpada, aperto de mão ou estética de coach, como pede o briefing.
-- **Cores** (paleta oficial ConverGente):
-  - Roxo `#3A245B` como base.
-  - Off-white `#F4F1EC` e branco nos fundos.
-  - Amarelo `#FCB322` no grifo e nos botões sobre roxo.
-  - **Laranja `#E66937` e rosa `#E65E88` só em detalhes gráficos** (linhas, cotas, setas). Como cor de texto, os dois não passam no contraste mínimo. Onde precisa de laranja em texto pequeno, usamos `--laranja-texto` `#A6431A`.
-  - Lilás `#9766BA` só nos detalhes da trilha do Método.
-- **Botões**: roxo sobre fundo claro e amarelo sobre fundo roxo.
-- **Fontes**:
-  - Títulos: Space Grotesk.
-  - Textos: Inter.
-  - Rótulos técnicos: IBM Plex Mono.
-  - Todas do Google Fonts, porque o briefing não define tipografia.
-- **Logo**: provisório. É um símbolo de duas setas convergindo, desenhado em SVG no próprio HTML, e o favicon segue o mesmo desenho (`assets/img/favicon.svg`). Trocar pelo logo oficial quando chegar.
+- **Cores** (paleta oficial ConverGente + território da Lizziê):
+  - Tinta roxo-escuro `#2A1A43` e fundo noite `#1E1233` nos palcos escuros.
+  - Off-white `#F4F1EC` e papel `#FFFDF8` nos fundos claros.
+  - Amarelo `#FCB322` nos botões e na seção do Método 360.
+  - **Laranja `#E66937` e rosa `#E65E88` só em marcas gráficas** (quadradinhos dos rótulos, traços, destaques grandes). Em texto pequeno, o laranja vira `#A6431A`.
+  - Roxo `#36157E` e lilás `#9766BA` só na seção Sobre, que é o território pessoal da Lizziê.
+  - Verde `#1F7A5A` só no "depois" do diagrama e no "conserto" do Raio-X.
+- **Fontes** (Google Fonts):
+  - Títulos e cartazes: Bricolage Grotesque, condensada.
+  - Textos: Figtree.
+  - Rótulos técnicos: Martian Mono, 10,5 px, caixa alta e espaçada.
+  - Assinatura da Lizziê: Caveat.
+- **Logo**: provisório. Três traços (laranja, rosa, amarelo) convergindo num ponto, em SVG no próprio HTML. O favicon (`assets/img/favicon.svg`) ainda é o anterior. Trocar os dois pelo logo oficial quando chegar.
 - **Texto**:
-  - Segue o tom de voz do briefing: direto e acolhedor, com toque mineiro ("pra", "a gente", "tem coisa que se resolve num café").
+  - Tom de voz do briefing: direto e acolhedor, com toque mineiro ("pra", "a gente", "tem coisa que se resolve num café").
   - **Sem travessão em nenhum texto visível**, regra da Lizziê.
   - Territórios: o site fala em "a gente/nós" (ConverGente), e a seção Sobre fala em "eu" (Lizziê).
-- **Movimento**:
-  - Entradas suaves com IntersectionObserver e contadores nos selos.
-  - Quem pede menos movimento no sistema (`prefers-reduced-motion`) vê tudo parado e o diagrama já no "depois".
+- **Movimento reduzido**: quem pede menos movimento no sistema (`prefers-reduced-motion`) vê os palcos achatados em seções comuns, com tudo já visível: o POP preenchido, as etapas em grade, as três frentes abertas.
 
 ## Fotos
-Convertidas para JPG de 1000x1500, em média 130 KB cada.
+Convertidas para JPG de 1000x1500, cerca de 100 a 130 KB cada.
 
 | Onde | Arquivo | Original |
 |---|---|---|
-| Capa | `assets/img/hero-azul-cadeira.jpg` | IMG_0360 |
 | Compartilhamento (og:image) | `assets/img/azul-sorriso.jpg` | IMG_0361 |
-| Método 360 | `assets/img/vinho-luminaria.jpg` | IMG_0381 |
+| Método 360 | `assets/img/notebook-sorriso.jpg` | IMG_0373 |
 | Raio-X | `assets/img/ampulheta-retrato.jpg` | IMG_0385 |
 | Podcast | `assets/img/wassily-sorriso.jpg` | IMG_0392 |
 | Sobre (principal) | `assets/img/cafe-sorriso.jpg` | IMG_0380 |
@@ -69,15 +81,15 @@ Convertidas para JPG de 1000x1500, em média 130 KB cada.
   - Confirmar com quem cuida das automações que o webhook responde na hora, sem fila.
 
 ## Pendências (validar com a Lizziê antes de publicar)
-1. **Números**: "+100 mil visualizações por mês" (podcast), "desde 2011" e "12 meses" do Método 360. O selo "Números a confirmar" (`.pending`) sai depois da confirmação.
-2. **Primeira conversa sem custo**: confirmar, porque o diagnóstico inicial de implantação é cobrado. Hoje está marcado "a confirmar" na seção 11.
-3. **Raio-X**: detalhes e autorização dos casos. O caso da indústria (Omie em 3 tentativas) está parcial. Holding e locação de equipamentos médicos estão só com marcadores, e o selo "Casos 2 e 3 provisórios" fica até chegarem os textos.
-4. **Depoimentos**: os dois blocos da seção 07 são marcadores ("conteúdo provisório"). Pedir à Lizziê quais depoimentos do Google e das redes podem entrar, com nome e cargo.
-5. **Podcast**:
-   - O botão "Assistir aos episódios" ainda aponta para `#podcast`. Colocar o link do canal no YouTube e os links das plataformas nos chips.
-   - Se ela quiser, trocar a foto por um episódio incorporado.
-6. **Frente Tecnologia**: confirmar com a Lizziê o texto da frente Omie e da pergunta do FAQ sobre Omie.
-7. **Rodapé**: CNPJ e nova razão social (sem decisão desde fev/2025). Confirmar também se o domínio continua `cgente.com.br`.
-8. **Logo oficial** e favicon.
-9. **Política de privacidade**: o formulário coleta nome e WhatsApp. Pela LGPD, é preciso de um link para a política antes de publicar.
-10. **Fotos em alta**: as fotos do site saíram dos JPGs enviados (4000x6000). Se o fotógrafo tiver uma versão tratada diferente, substituir.
+1. **Números**: "+100 mil visualizações por mês" (podcast) e "desde 2011". O selo "a confirmar" (`.pending`) sai depois da confirmação.
+2. **Método 360**: o briefing descreve o Método 360 como implementação de 12 meses, mas o site oficial (metodo360.site) vende um programa em grupo de 8 semanas com Isabela Reis. O site novo segue o oficial. Confirmar com a Lizziê se é isso mesmo e se a Isabela aprova aparecer.
+3. **Primeira conversa sem custo**: confirmar, porque o diagnóstico inicial de implantação é cobrado. Hoje está marcado "a confirmar" no Diagnóstico.
+4. **Raio-X**: detalhes e autorização dos casos. O caso da indústria (Omie em 3 tentativas) está parcial. Holding e locação de equipamentos médicos estão só com marcadores, e o selo "Casos 2 e 3 provisórios" fica até chegarem os textos.
+5. **Depoimentos**: os dois blocos são marcadores ("conteúdo provisório"). Pedir à Lizziê quais depoimentos do Google e das redes podem entrar, com nome e cargo.
+6. **Podcast**: o botão "Assistir aos episódios" ainda aponta para `#podcast`. Colocar o link do canal no YouTube e os links das plataformas nos chips.
+7. **Frente Tecnologia**: confirmar com a Lizziê o texto da frente Omie e da pergunta do FAQ sobre Omie.
+8. **POP de exemplo**: "Faturamento", "Analista financeiro" e "Notas emitidas no mesmo dia" são ilustrativos. Se a Lizziê preferir um processo que ela usa de exemplo nas palestras, trocar em `index.html` e em `CAMPOS`/`STATUS` no `main.js`.
+9. **Rodapé**: CNPJ e nova razão social (sem decisão desde fev/2025). Confirmar também se o domínio continua `cgente.com.br`.
+10. **Logo oficial** e favicon.
+11. **Política de privacidade**: o formulário coleta nome e WhatsApp. Pela LGPD, é preciso um link para a política antes de publicar.
+12. **Fotos em alta**: as fotos do site saíram dos JPGs enviados (4000x6000). Se o fotógrafo tiver uma versão tratada diferente, substituir.

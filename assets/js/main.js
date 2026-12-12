@@ -1,8 +1,16 @@
-/* ConverGente · interações do site */
+/* ConverGente · interações do site
+   Um único manipulador de rolagem (rAF + trava de reentrada) escreve as
+   variáveis CSS de todos os palcos em :root. O resto é CSS. */
 (() => {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const raiz = document.documentElement.style;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const suave = (t) => 1 - Math.pow(1 - t, 3);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
 
   /* ---------- Configuração ---------- */
   const WA_NUMBER = '5531994458913';
@@ -12,18 +20,29 @@
   const LEAD_ENDPOINT = '';
 
   const waLink = (msg) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
-
-  /* ---------- WhatsApp ---------- */
   $$('[data-wa]').forEach(a => {
     a.href = waLink(a.dataset.wa || WA_DEFAULT);
     a.target = '_blank';
     a.rel = 'noopener';
   });
-
   $$('.ano').forEach(el => { el.textContent = new Date().getFullYear(); });
 
-  /* ---------- Abertura ---------- */
-  requestAnimationFrame(() => setTimeout(() => document.body.classList.add('is-loaded'), 60));
+  // gerador pseudoaleatório com semente: os desenhos saem iguais a cada visita
+  const semente = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+
+  const COR = {
+    tinta: '#2A1A43', off: '#F4F1EC', papel: '#FFFDF8', laranja: '#E66937',
+    rosa: '#E65E88', amarelo: '#FCB322', lilas: '#9766BA', verde: '#1F7A5A',
+  };
+
+  const prepararCanvas = (cv) => {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = Math.max(1, Math.round(w * DPR));
+    cv.height = Math.max(1, Math.round(h * DPR));
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    return { ctx, w, h };
+  };
 
   /* ---------- Menu mobile ---------- */
   const burger = $('.burger');
@@ -41,13 +60,40 @@
     if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { toggleMenu(false); burger.focus(); }
   });
 
-  /* ---------- Entrada dos elementos ---------- */
+  /* ---------- Palavra por palavra ---------- */
+  $$('[data-words]').forEach(el => {
+    let i = 0;
+    const percorrer = (no) => {
+      [...no.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(t => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span');
+            w.className = 'w';
+            const s = document.createElement('span');
+            s.style.setProperty('--i', i++);
+            s.textContent = t;
+            w.appendChild(s);
+            frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && !n.classList.contains('pending')) {
+          percorrer(n);
+        }
+      });
+    };
+    percorrer(el);
+  });
+
+  /* ---------- Entradas: um único observador ---------- */
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
-  $$('[data-reveal]').filter(el => !el.closest('.hero')).forEach(el => io.observe(el));
+  }, { threshold: 0.12 });
+  $$('[data-rev], [data-words], .filme').forEach(el => io.observe(el));
 
   // clip-path esconde a área do próprio elemento, então observamos o pai
   const imgIO = new IntersectionObserver((entries) => {
@@ -59,36 +105,347 @@
   }, { threshold: 0.1 });
   new Set($$('.reveal-img').map(el => el.parentElement)).forEach(p => imgIO.observe(p));
 
-  /* ---------- Contadores ---------- */
-  const countIO = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      const el = e.target;
-      const end = parseFloat(el.dataset.count);
-      const dur = reduce ? 1 : 1500;
-      const t0 = performance.now();
-      const tick = (t) => {
-        const p = Math.min(1, (t - t0) / dur);
-        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      countIO.unobserve(el);
-    });
-  }, { threshold: 0.6 });
-  $$('[data-count]').forEach(el => countIO.observe(el));
+  /* =========================================================
+     CANVAS 1 · Capa: traços que saem da bagunça e convergem
+     em três fluxos (o desenho da marca)
+     ========================================================= */
+  const campo = $('.hero__campo');
+  const heroStage = $('[data-stage="hero"]');
+  let heroP = 0, campoDados = null;
 
-  /* ---------- Navegação: fundo, esconder ao descer e item ativo ---------- */
+  const montarCampo = () => {
+    const { ctx, w, h } = prepararCanvas(campo);
+    const rnd = semente(20110);
+    const n = w < 700 ? 42 : 78;
+    const PTS = 30;
+    const cores = [COR.laranja, COR.rosa, COR.amarelo];
+    const tracos = [];
+    for (let i = 0; i < n; i++) {
+      const k = i % 3;
+      // bagunça: passeio aleatório que rebate nas bordas
+      let x = rnd() * w, y = rnd() * h, ang = rnd() * Math.PI * 2;
+      const passo = Math.max(w, h) / 26;
+      const caos = [];
+      for (let j = 0; j < PTS; j++) {
+        caos.push([x, y]);
+        ang += (rnd() - .5) * 1.8;
+        x += Math.cos(ang) * passo; y += Math.sin(ang) * passo;
+        if (x < 0 || x > w) { ang = Math.PI - ang; x = clamp(x, 0, w); }
+        if (y < 0 || y > h) { ang = -ang; y = clamp(y, 0, h); }
+      }
+      // ordem: três fluxos que se encontram à direita
+      const o = rnd() * 2 - 1;
+      const y0 = h * [.22, .5, .78][k];
+      const yc = h * .5;
+      const ordem = [];
+      for (let j = 0; j < PTS; j++) {
+        const s = j / (PTS - 1);
+        const t = clamp(s / .82);
+        const sm = t * t * (3 - 2 * t);
+        ordem.push([lerp(-w * .02, w * 1.02, s), lerp(y0, yc, sm) + o * (26 * (1 - sm) + 3)]);
+      }
+      tracos.push({ caos, ordem, cor: cores[k], fase: rnd() * 6.28, alfa: .32 + rnd() * .4, largura: 1 + rnd() * 1.2 });
+    }
+    campoDados = { ctx, w, h, tracos, PTS };
+  };
+
+  const desenharCampo = (tempo) => {
+    if (!campoDados) return;
+    const { ctx, w, h, tracos, PTS } = campoDados;
+    const e = reduce ? .6 : suave(seg(heroP, .04, .8));
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineCap = 'round';
+    tracos.forEach(tr => {
+      const deriva = (1 - e) * 14;
+      ctx.beginPath();
+      let px, py;
+      for (let j = 0; j < PTS; j++) {
+        const [cx, cy] = tr.caos[j];
+        const [ox, oy] = tr.ordem[j];
+        const dx = Math.sin(tempo * .0004 + tr.fase + j * .35) * deriva;
+        const dy = Math.cos(tempo * .00033 + tr.fase + j * .29) * deriva;
+        const x = lerp(cx, ox, e) + dx, y = lerp(cy, oy, e) + dy;
+        if (j === 0) ctx.moveTo(x, y);
+        else ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
+        px = x; py = y;
+      }
+      ctx.strokeStyle = tr.cor;
+      ctx.globalAlpha = tr.alfa * (.42 + .58 * e);
+      ctx.lineWidth = tr.largura;
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  };
+
+  let campoVisivel = true, campoLoop = false;
+  const loopCampo = (t) => {
+    desenharCampo(t);
+    if (campoVisivel && !reduce) requestAnimationFrame(loopCampo);
+    else campoLoop = false;
+  };
+  const iniciarCampo = () => {
+    if (campoLoop || reduce) return;
+    campoLoop = true;
+    requestAnimationFrame(loopCampo);
+  };
+  if (campo) {
+    new IntersectionObserver(([e]) => { campoVisivel = e.isIntersecting; if (campoVisivel) iniciarCampo(); }).observe(heroStage);
+  }
+
+  /* =========================================================
+     CANVAS 2 · Placas do trilho: fluxograma da bagunça à ordem
+     ========================================================= */
+  const ROT_PLACA = ['fig. 01 · como está', 'fig. 02 · quem faz', 'fig. 03 · no papel', 'fig. 04 · onde trava', 'fig. 05 · o que medir', 'fig. 06 · quem assume', 'fig. 07 · rodando'];
+  const desenharPlaca = (cv) => {
+    const ordem = +cv.dataset.ordem;
+    const o = suave(ordem / 6);
+    const { ctx, w, h } = prepararCanvas(cv);
+    const rnd = semente(97 + ordem * 31);
+    ctx.clearRect(0, 0, w, h);
+    const N = 6;
+    const alvo = [[.2, .34], [.5, .34], [.8, .34], [.8, .68], [.5, .68], [.2, .68]];
+    const nos = alvo.map(([ax, ay]) => {
+      const bx = .14 + rnd() * .72, by = .16 + rnd() * .6;
+      return [lerp(bx, ax, o) * w, lerp(by, ay, o) * h];
+    });
+    const nw = w * .17, nh = h * .14;
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = COR.tinta;
+    // fios cruzados da bagunça
+    ctx.globalAlpha = (1 - o) * .55;
+    for (let i = 0; i < 9; i++) {
+      const a = nos[Math.floor(rnd() * N)], b = nos[Math.floor(rnd() * N)];
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.bezierCurveTo(rnd() * w, rnd() * h, rnd() * w, rnd() * h, b[0], b[1]);
+      ctx.stroke();
+    }
+    // fluxo principal: curvas que endireitam
+    ctx.globalAlpha = .35 + .65 * o;
+    for (let i = 0; i < N - 1; i++) {
+      const [x1, y1] = nos[i], [x2, y2] = nos[i + 1];
+      const torce = (1 - o) * h * .45;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.bezierCurveTo(x1 + (rnd() - .5) * torce, y1 + (rnd() - .5) * torce, x2 + (rnd() - .5) * torce, y2 + (rnd() - .5) * torce, x2, y2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // caixas
+    nos.forEach(([x, y], i) => {
+      ctx.beginPath();
+      if (i === 2) {
+        ctx.moveTo(x, y - nh * .75); ctx.lineTo(x + nw * .45, y); ctx.lineTo(x, y + nh * .75); ctx.lineTo(x - nw * .45, y); ctx.closePath();
+      } else {
+        ctx.rect(x - nw / 2, y - nh / 2, nw, nh);
+      }
+      const destaque = (i === 0) || (i === N - 1 && ordem === 6);
+      ctx.fillStyle = i === 0 ? COR.tinta : (destaque ? COR.laranja : COR.papel);
+      ctx.fill();
+      ctx.stroke();
+    });
+    // rótulo de figura
+    ctx.fillStyle = COR.tinta;
+    ctx.globalAlpha = .7;
+    ctx.font = `400 ${Math.max(8.5, w * .03)}px "Martian Mono", monospace`;
+    ctx.fillText(ROT_PLACA[ordem].toUpperCase(), 12, h - 12);
+    ctx.globalAlpha = 1;
+  };
+
+  /* =========================================================
+     CANVAS 3 · Fluxograma do POP
+     ========================================================= */
+  const fluxoPop = $('.papel__fluxo');
+  const desenharFluxoPop = () => {
+    if (!fluxoPop) return;
+    const { ctx, w, h } = prepararCanvas(fluxoPop);
+    const s = w / 400;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.scale(s, h / 200);
+    ctx.lineWidth = 1.5 / s;
+    ctx.strokeStyle = COR.tinta;
+    ctx.fillStyle = COR.tinta;
+    const mono = (txt, x, y, tam = 8.5, alinhar = 'left') => {
+      ctx.font = `400 ${tam}px "Martian Mono", monospace`;
+      ctx.textAlign = alinhar; ctx.fillStyle = COR.tinta; ctx.fillText(txt, x, y);
+    };
+    const caixa = (x1, x2, txt, fundo, cor) => {
+      ctx.beginPath(); ctx.rect(x1, 80, x2 - x1, 40);
+      ctx.fillStyle = fundo; ctx.fill(); ctx.stroke();
+      ctx.font = '600 11.5px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = cor; ctx.fillText(txt, (x1 + x2) / 2, 100.5);
+      ctx.textBaseline = 'alphabetic';
+    };
+    const seta = (x1, y1, x2, y2) => {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const a = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath(); ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 7 * Math.cos(a - .45), y2 - 7 * Math.sin(a - .45));
+      ctx.lineTo(x2 - 7 * Math.cos(a + .45), y2 - 7 * Math.sin(a + .45));
+      ctx.closePath(); ctx.fillStyle = COR.tinta; ctx.fill();
+    };
+    mono('RAIA · FINANCEIRO', 12, 26);
+    mono('FLUXO 014.A', 388, 26, 8.5, 'right');
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.globalAlpha = .4;
+    ctx.beginPath(); ctx.moveTo(12, 40); ctx.lineTo(388, 40); ctx.stroke(); ctx.restore();
+    caixa(12, 82, 'Pedido', COR.tinta, COR.off);
+    seta(82, 100, 100, 100);
+    caixa(100, 190, 'Conferir dados', COR.papel, COR.tinta);
+    seta(190, 100, 208, 100);
+    ctx.beginPath(); ctx.moveTo(240, 70); ctx.lineTo(272, 100); ctx.lineTo(240, 130); ctx.lineTo(208, 100); ctx.closePath();
+    ctx.fillStyle = COR.papel; ctx.fill(); ctx.stroke();
+    ctx.font = '600 11.5px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = COR.tinta;
+    ctx.fillText('OK?', 240, 100.5); ctx.textBaseline = 'alphabetic';
+    seta(272, 100, 292, 100);
+    mono('sim', 282, 92, 8, 'center');
+    caixa(292, 388, 'Emitir nota', COR.laranja, COR.tinta);
+    ctx.beginPath(); ctx.moveTo(240, 130); ctx.lineTo(240, 166); ctx.lineTo(145, 166); ctx.stroke();
+    seta(145, 166, 145, 122);
+    mono('não: volta e corrige', 194, 182, 8, 'center');
+    ctx.restore();
+  };
+
+  /* =========================================================
+     CANVAS 4 · Curvas de nível das três frentes
+     ========================================================= */
+  const curvas = $('.frentes__curvas');
+  const desenharCurvas = () => {
+    if (!curvas) return;
+    const { ctx, w, h } = prepararCanvas(curvas);
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * (w < 700 ? .7 : .74), cy = h * .42;
+    const maxR = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.05;
+    const N = 22;
+    for (let i = 0; i < N; i++) {
+      const r0 = maxR * (i + 1.4) / (N + 1);
+      const quinta = i % 5 === 4;
+      ctx.beginPath();
+      for (let k = 0; k <= 180; k++) {
+        const t = (k / 180) * Math.PI * 2;
+        const r = r0 * (1 + .13 * Math.sin(3 * t + .7 + i * .05) + .07 * Math.sin(5 * t + 2.1 - i * .08) + .035 * Math.sin(8 * t + i * .3));
+        const x = cx + Math.cos(t) * r * 1.18, y = cy + Math.sin(t) * r * .82;
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = quinta ? COR.laranja : COR.tinta;
+      ctx.globalAlpha = quinta ? .45 : .13;
+      ctx.lineWidth = quinta ? 1.5 : 1;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  const placas = $$('.placa');
+  const desenharTudo = () => {
+    if (campo) { montarCampo(); desenharCampo(performance.now()); }
+    placas.forEach(desenharPlaca);
+    desenharFluxoPop();
+    desenharCurvas();
+  };
+  desenharTudo();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { desenharTudo(); onScroll(); });
+
+  /* =========================================================
+     PALCOS + navegação: um único manipulador de rolagem
+     ========================================================= */
+  const stage = (nome) => $(`[data-stage="${nome}"]`);
+  const st = { hero: heroStage, manifesto: stage('manifesto'), trilho: stage('trilho'), pop: stage('pop'), frentes: stage('frentes') };
+  const progresso = (el) => {
+    if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    const total = r.height - innerHeight;
+    return total > 0 ? clamp(-r.top / total) : 0;
+  };
+  const trilho = $('.trilho');
+
+  // POP: fases acendem os marcos em sequência; o texto do DOM só muda quando a fase muda
+  const marcos = $$('.marco');
+  const statusTxt = $('.pop__status-txt');
+  const STATUS = ['só na cabeça do dono', 'mapeado com quem executa', 'escrito em POP e fluxograma', 'equipe treinada', 'rodando sem você'];
+  const CAMPOS = [
+    { el: $('[data-campo-pop="resp"]'), vazio: 'a definir', valor: 'Analista financeiro', fase: 2 },
+    { el: $('[data-campo-pop="rev"]'), vazio: 'sem data', valor: '30 dias após a implantação', fase: 3 },
+    { el: $('[data-campo-pop="ind"]'), vazio: 'pendente', valor: 'Notas emitidas no mesmo dia', fase: 4 },
+  ];
+  let faseAtual = -1;
+  const aplicarFase = (f) => {
+    if (f === faseAtual) return;
+    faseAtual = f;
+    marcos.forEach((m, i) => m.classList.toggle('is-on', i < f));
+    if (statusTxt) statusTxt.textContent = STATUS[f];
+    CAMPOS.forEach(c => {
+      if (!c.el) return;
+      const ok = f >= c.fase;
+      c.el.textContent = ok ? c.valor : c.vazio;
+      c.el.classList.toggle('is-pendente', !ok);
+    });
+  };
+
+  const capitulos = $$('.capitulo');
+  let capAtual = -1;
+  const aplicarCapitulo = (c) => {
+    if (c === capAtual) return;
+    capAtual = c;
+    capitulos.forEach((el, i) => el.classList.toggle('is-on', i === c));
+  };
+
   const nav = $('.nav');
   const waFloat = $('.wa-float');
   const diag = $('#diagnostico');
+  const escuros = $$('.escuro');
   // Cabeçalho: some depois de descer um pouco e volta no primeiro movimento para cima.
-  // A descida é somada entre quadros, porque rolando devagar (ou no touchpad)
-  // cada quadro anda só 1 ou 2 px.
+  // A descida é somada entre quadros, porque rolando devagar cada quadro anda 1 ou 2 px.
   const DESCIDA_PARA_ESCONDER = 24;
   let lastY = scrollY, descida = 0, ticking = false;
-  const onScroll = () => {
+
+  function onScroll() {
     const y = scrollY, vh = innerHeight;
+
+    if (!reduce) {
+      // 1 · capa
+      const ph = progresso(st.hero);
+      heroP = ph;
+      const hh = seg(ph, .12, .85);
+      raiz.setProperty('--hero-type-y', `${(-90 * hh).toFixed(2)}px`);
+      raiz.setProperty('--hero-type-scale', (1 - .26 * hh).toFixed(4));
+      raiz.setProperty('--hero-type-alpha', (1 - seg(ph, .3, .82)).toFixed(3));
+      raiz.setProperty('--hero-end', seg(ph, .72, .95).toFixed(3));
+
+      // 2 · manifesto
+      const pm = progresso(st.manifesto);
+      raiz.setProperty('--manifesto-wipe', `${(seg(pm, .06, .8) * 100).toFixed(2)}%`);
+      raiz.setProperty('--manifesto-scale', (1 + .05 * pm).toFixed(4));
+
+      // 3 · trilho
+      if (trilho) {
+        const pt = progresso(st.trilho);
+        const viagem = Math.max(0, trilho.scrollWidth - innerWidth);
+        const pr = seg(pt, .04, .96);
+        raiz.setProperty('--rail-x', `${(pr * viagem).toFixed(1)}px`);
+        raiz.setProperty('--rail-meter', pr.toFixed(4));
+      }
+
+      // 4 · POP
+      const pp = progresso(st.pop);
+      const entra = suave(seg(pp, 0, .2));
+      raiz.setProperty('--packet-alpha', seg(pp, 0, .12).toFixed(3));
+      raiz.setProperty('--packet-enter', `${(38 * (1 - entra)).toFixed(2)}px`);
+      raiz.setProperty('--packet-scale', (.78 + .22 * suave(seg(pp, 0, .22))).toFixed(4));
+      raiz.setProperty('--packet-copy-x', `${(40 * (1 - entra)).toFixed(2)}px`);
+      raiz.setProperty('--packet-draw', seg(pp, .18, .42).toFixed(4));
+      raiz.setProperty('--packet-meter', pp.toFixed(4));
+      raiz.setProperty('--packet-cut', suave(seg(pp, .86, .98)).toFixed(4));
+      aplicarFase(Math.min(4, Math.floor(pp * 5)));
+
+      // 5 · frentes
+      const pf = progresso(st.frentes);
+      raiz.setProperty('--season-y', `${(-4 + 8 * pf).toFixed(3)}%`);
+      raiz.setProperty('--season-scale', (1.1 - .045 * pf).toFixed(4));
+      aplicarCapitulo(Math.min(2, Math.floor(pf * 3)));
+    }
+
+    // navegação
     const delta = y - lastY;
     lastY = y;
     nav.classList.toggle('is-scrolled', y > 20);
@@ -99,22 +456,49 @@
       descida += delta;
       if (descida > DESCIDA_PARA_ESCONDER) nav.classList.add('is-hidden');
     }
+    const meio = nav.offsetHeight / 2;
+    nav.classList.toggle('is-escuro', escuros.some(el => { const r = el.getBoundingClientRect(); return r.top <= meio && r.bottom > meio; }));
+
     const r = diag.getBoundingClientRect();
     const noForm = r.top < vh * 0.8 && r.bottom > 0;
-    waFloat.classList.toggle('is-visible', y > vh * 0.7 && !noForm);
+    waFloat.classList.toggle('is-visible', y > vh * 0.9 && !noForm);
     ticking = false;
-  };
-  window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
+  }
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  if (reduce) {
+    aplicarFase(4);
+    aplicarCapitulo(0);
+  }
   onScroll();
+  iniciarCampo();
+
+  let rz;
+  window.addEventListener('resize', () => {
+    clearTimeout(rz);
+    rz = setTimeout(() => { desenharTudo(); onScroll(); }, 150);
+  });
 
   const navLinks = $$('.nav__links a');
   const secIO = new IntersectionObserver((entries) => {
     entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('is-ativo', a.getAttribute('href') === '#' + e.target.id));
+      const href = '#' + e.target.id;
+      if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('is-ativo', a.getAttribute('href') === href));
+      else navLinks.forEach(a => { if (a.getAttribute('href') === href) a.classList.remove('is-ativo'); });
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
   navLinks.forEach(a => { const s = $(a.getAttribute('href')); if (s) secIO.observe(s); });
+
+  /* ---------- Ondas do podcast ---------- */
+  const ondas = $('.ondas');
+  if (ondas) {
+    const rnd = semente(7);
+    for (let i = 0; i < 28; i++) {
+      const b = document.createElement('i');
+      b.style.setProperty('--atraso', `${(-rnd() * 1.2).toFixed(2)}s`);
+      ondas.appendChild(b);
+    }
+  }
 
   /* ---------- Abas acessíveis (setas do teclado) ---------- */
   const tabs = (lista, onSelect) => {
@@ -161,23 +545,23 @@
   const LAYOUTS = {
     largo: {
       no: { w: 132, h: 54, fonte: 16 },
-      dono: { r: 72, fonte: 22, sub: 13, antes: [500, 285], depois: [500, 140] },
+      dono: { r: 72, fonte: 22, sub: 12, antes: [500, 285], depois: [500, 140] },
       antes: { Comercial: [500, 70], Financeiro: [810, 175], Compras: [810, 395], Estoque: [500, 500], Fiscal: [190, 395], Atendimento: [190, 175] },
       depois: (nome) => [85 + FLUXO.indexOf(nome) * 166, 430],
       eixo: 'x',
-      avisos: [{ texto: 'aguardando você', x: 655, y: 230, w: 160 }, { texto: 'parado sem aprovação', x: 345, y: 340, w: 200 }],
-      avisoFonte: 13, avisoH: 28,
-      indicadores: { d: 'M500 212V310M85 310H915' + FLUXO.map((_, i) => `M${85 + i * 166} 310V400`).join(''), rotulo: [512, 272, 'start'], fonte: 14 },
+      avisos: [{ texto: 'aguardando você', x: 655, y: 230, w: 190 }, { texto: 'parado sem aprovação', x: 345, y: 340, w: 240 }],
+      avisoFonte: 11.5, avisoH: 28,
+      indicadores: { d: 'M500 212V310M85 310H915' + FLUXO.map((_, i) => `M${85 + i * 166} 310V400`).join(''), rotulo: [512, 272, 'start'], fonte: 12 },
     },
     estreito: {
       no: { w: 124, h: 46, fonte: 14.5 },
-      dono: { r: 54, fonte: 18, sub: 11, antes: [180, 330], depois: [180, 58] },
+      dono: { r: 54, fonte: 18, sub: 10, antes: [180, 330], depois: [180, 58] },
       antes: { Comercial: [180, 60], Financeiro: [290, 190], Compras: [290, 470], Estoque: [180, 600], Fiscal: [70, 470], Atendimento: [70, 190] },
       depois: (nome) => [200, 170 + FLUXO.indexOf(nome) * 90],
       eixo: 'y',
-      avisos: [{ texto: 'aguardando você', x: 240, y: 262, w: 132 }, { texto: 'parado', x: 112, y: 402, w: 76 }],
-      avisoFonte: 11, avisoH: 24,
-      indicadores: { d: 'M126 58H40V620' + FLUXO.map((_, i) => `M40 ${170 + i * 90}H134`).join(''), rotulo: [200, 128, 'middle'], fonte: 12 },
+      avisos: [{ texto: 'aguardando você', x: 236, y: 262, w: 150 }, { texto: 'parado', x: 112, y: 402, w: 76 }],
+      avisoFonte: 9.5, avisoH: 24,
+      indicadores: { d: 'M126 58H40V620' + FLUXO.map((_, i) => `M40 ${170 + i * 90}H134`).join(''), rotulo: [200, 128, 'middle'], fonte: 10 },
     },
   };
 
@@ -187,12 +571,10 @@
     svgEl('path', { d: 'M0 0L10 5L0 10z', class: 'seta' }, mk);
 
     const [cx, cy] = L.dono.antes;
-    // fios do "antes": tudo converge para o dono
     AREAS.forEach(a => {
       const [x, y] = L.antes[a];
       svgEl('path', { d: `M${x} ${y}L${cx} ${cy}`, class: 'fio-antes' }, svg);
     });
-    // fios do "depois": indicadores e fluxo entre as áreas
     svgEl('path', { d: L.indicadores.d, class: 'fio-depois tracejado' }, svg);
     const rot = svgEl('text', { x: L.indicadores.rotulo[0], y: L.indicadores.rotulo[1], 'text-anchor': L.indicadores.rotulo[2], class: 'rotulo-depois', 'font-size': L.indicadores.fonte }, svg);
     rot.textContent = 'acompanha por indicadores';
@@ -203,23 +585,20 @@
       const d = L.eixo === 'x' ? `M${x1 + meio + 3} ${y1}H${x2 - meio - 7}` : `M${x1} ${y1 + meio + 3}V${y2 - meio - 7}`;
       svgEl('path', { d, class: 'fio-depois', 'marker-end': `url(#seta-${id})` }, svg);
     }
-    // áreas
     AREAS.forEach(a => {
       const [ax, ay] = L.antes[a];
       const [dx, dy] = L.depois(a);
       const g = svgEl('g', { class: 'no', style: `--ax:${ax}px;--ay:${ay}px;--dx:${dx}px;--dy:${dy}px` }, svg);
-      svgEl('rect', { x: -L.no.w / 2, y: -L.no.h / 2, width: L.no.w, height: L.no.h, rx: 10 }, g);
+      svgEl('rect', { x: -L.no.w / 2, y: -L.no.h / 2, width: L.no.w, height: L.no.h }, g);
       const t = svgEl('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': L.no.fonte }, g);
       t.textContent = a;
     });
-    // avisos do "antes"
     L.avisos.forEach(v => {
       const g = svgEl('g', { class: 'aviso', transform: `translate(${v.x} ${v.y})` }, svg);
-      svgEl('rect', { x: -v.w / 2, y: -L.avisoH / 2, width: v.w, height: L.avisoH, rx: L.avisoH / 2 }, g);
+      svgEl('rect', { x: -v.w / 2, y: -L.avisoH / 2, width: v.w, height: L.avisoH }, g);
       const t = svgEl('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': L.avisoFonte }, g);
       t.textContent = v.texto;
     });
-    // dono
     const [dx, dy] = L.dono.depois;
     const g = svgEl('g', { class: 'dono', style: `--ax:${cx}px;--ay:${cy}px;--dx:${dx}px;--dy:${dy}px` }, svg);
     svgEl('circle', { r: L.dono.r }, g);
@@ -254,56 +633,6 @@
     }, { threshold: 0.55 }).observe(mapa);
   }
 
-  /* ---------- Método 360 ---------- */
-  const ETAPAS = [
-    { titulo: 'Diagnóstico', texto: 'Uma conversa franca sobre onde a operação trava e onde o dinheiro escapa. Saímos dela com escopo, cronograma e orçamento fechados.', entrega: 'Escopo, cronograma e orçamento fechados antes de começar' },
-    { titulo: 'Mapeamento', texto: 'Entrevistamos todas as pessoas envolvidas, não só o dono. É assim que aparece o processo real, e não o que está no papel.', entrega: 'Mapa do processo como ele acontece hoje' },
-    { titulo: 'POP e fluxograma', texto: 'Cada processo vira procedimento documentado e fluxo desenhado, numa linguagem que a equipe entende e consegue seguir.', entrega: 'POPs e fluxogramas da operação' },
-    { titulo: 'Gargalos', texto: 'Identificamos onde trava, quem acumula função e se a pessoa certa está no cargo certo. O olhar é de processo e de comportamento.', entrega: 'Mapa de gargalos e ajuste de papéis' },
-    { titulo: 'Indicadores', texto: 'Definimos poucos números que mostram se a rotina está funcionando, sem você precisar perguntar pra ninguém.', entrega: 'Indicadores do processo definidos e acompanhados' },
-    { titulo: 'Treinamento', texto: 'A equipe aprende o novo jeito de trabalhar na prática, com quem desenhou o processo junto com ela.', entrega: 'Equipe treinada e responsáveis definidos' },
-    { titulo: 'Acompanhamento', texto: 'Ficamos junto enquanto a rotina se firma, ajustando o que for preciso ao longo dos 12 meses de implementação.', entrega: 'Rotina de acompanhamento e 30 dias de suporte pós-projeto' },
-  ];
-  const trilha = $('.trilha');
-  const painel = $('#painel-etapa');
-  if (trilha && painel) {
-    const barra = $('.painel__progresso i', painel);
-    const TEMPO = 7000;
-    let timer, auto = !reduce, visivel = false, atual = 0;
-    const animarBarra = () => {
-      barra.style.transition = 'none';
-      barra.style.width = '0';
-      if (!auto || !visivel) return;
-      void barra.offsetWidth;
-      barra.style.transition = `width ${TEMPO}ms linear`;
-      barra.style.width = '100%';
-    };
-    const agendar = () => {
-      clearTimeout(timer);
-      animarBarra();
-      if (auto && visivel) timer = setTimeout(() => t.select((atual + 1) % ETAPAS.length, false), TEMPO);
-    };
-    const t = tabs(trilha, (i, btn) => {
-      atual = i;
-      const e = ETAPAS[i];
-      trilha.style.setProperty('--p', i / (ETAPAS.length - 1));
-      t && t.btns.forEach((b, k) => b.classList.toggle('is-feita', k < i));
-      painel.setAttribute('aria-labelledby', btn.id);
-      trocar(painel, () => {
-        $('.painel__n', painel).textContent = String(i + 1).padStart(2, '0');
-        $('.painel__titulo', painel).textContent = e.titulo;
-        $('.painel__texto', painel).textContent = e.texto;
-        $('.painel__entrega span', painel).textContent = e.entrega;
-      });
-      agendar();
-    });
-    // qualquer interação da pessoa desliga a troca automática
-    const parar = () => { auto = false; clearTimeout(timer); animarBarra(); };
-    t.btns.forEach(b => b.addEventListener('pointerdown', parar));
-    trilha.addEventListener('keydown', parar);
-    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; agendar(); }, { threshold: 0.4 }).observe(painel);
-  }
-
   /* ---------- Raio-X ---------- */
   const CASOS = [
     {
@@ -328,7 +657,7 @@
     tabs(abas, (i, btn) => {
       tempos.setAttribute('aria-labelledby', btn.id);
       trocar(tempos, () => {
-        Object.entries(CASOS[i]).forEach(([campo, texto]) => { $(`[data-campo="${campo}"]`, tempos).textContent = texto; });
+        Object.entries(CASOS[i]).forEach(([c, texto]) => { $(`[data-campo="${c}"]`, tempos).textContent = texto; });
       });
     });
   }
@@ -341,16 +670,14 @@
     const okTexto = $('.form__ok-texto', ok);
     const assunto = $('#f-assunto');
 
-    // links "Quero..." dos serviços já escolhem o assunto
+    // links "Quero..." já escolhem o assunto
     $$('[data-assunto]').forEach(a => a.addEventListener('click', () => { assunto.value = a.dataset.assunto; }));
 
     const valido = () => {
       const nome = form.nome.value.trim();
       const tel = form.whatsapp.value.replace(/\D/g, '');
-      const campoNome = form.nome.closest('.campo');
-      const campoTel = form.whatsapp.closest('.campo');
-      campoNome.classList.toggle('is-erro', !nome);
-      campoTel.classList.toggle('is-erro', tel.length < 10);
+      form.nome.closest('.campo').classList.toggle('is-erro', !nome);
+      form.whatsapp.closest('.campo').classList.toggle('is-erro', tel.length < 10);
       form.nome.setAttribute('aria-invalid', !nome);
       form.whatsapp.setAttribute('aria-invalid', tel.length < 10);
       if (!nome) { form.nome.focus(); return false; }
