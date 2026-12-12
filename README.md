@@ -5,15 +5,14 @@ Site estático (HTML + CSS + JS, sem dependências) de uma página só, montado 
 Para ver, abra `index.html` no navegador.
 
 ## Estrutura
-Tudo fica em `index.html`. A página tem cinco **palcos fixos**: a tela para enquanto a pessoa rola, e o conteúdo se transforma com a rolagem. Entre eles e depois deles vêm seções comuns.
+Tudo fica em `index.html`. A página tem quatro **palcos fixos**: a tela para enquanto a pessoa rola, e o conteúdo se transforma com a rolagem. Entre eles e depois deles vêm seções comuns.
 
-Ordem: Cabeçalho → **Capa** (palco) → **Manifesto** (palco) → As cenas → O avesso da operação → **Etapas da consultoria** (palco) → **O POP que se escreve** (palco) → **Três frentes** (palco) → Método 360 → Qual caminho é o seu → Raio-X → Depoimentos → Podcast → Sobre → Perguntas → Diagnóstico (formulário) → Rodapé.
+Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso da operação → **Etapas da consultoria** (palco) → **O POP que se escreve** (palco) → **Três frentes** (palco) → Método 360 → Qual caminho é o seu → Raio-X → Depoimentos → Podcast → Sobre → Perguntas → Diagnóstico (formulário) → Rodapé.
 
-- **Capa**:
-  - Traços coloridos começam embolados e, com a rolagem, se alinham em três fluxos que convergem (Processos, Pessoas, Tecnologia). É o desenho do símbolo da marca.
-  - A frase "Se tudo passa por você, sua empresa não tem processo. **Tem você.**" sobe, diminui e some.
-  - "Tem você." é um cartaz cujo tamanho é calculado pelo número de letras, para nunca quebrar linha nem vazar.
-- **Manifesto**: a frase aparece em cinza e se preenche de tinta de baixo para cima.
+- **Capa** (tela normal, sem prender a rolagem):
+  - Texto à esquerda ("Se tudo passa por você, sua empresa não tem processo. **Tem você.**"), foto da Lizziê à direita com o selo "Parceira oficial Omie".
+  - Atrás, traços laranja, rosa e amarelo começam embolados e, nos primeiros segundos, convergem em três fluxos que entram na foto. É o desenho do símbolo da marca. Os traços somem atrás do texto para não atrapalhar a leitura.
+- **Manifesto**: a frase em três tempos aparece em contorno (rascunho) e se preenche de tinta de cima para baixo, com a assinatura da Lizziê.
 - **Etapas da consultoria**:
   - As 7 etapas são cartões que andam na horizontal enquanto a pessoa rola para baixo.
   - O fluxograma de cada cartão vai da bagunça (etapa 1) à ordem (etapa 7).
@@ -34,7 +33,8 @@ Ordem: Cabeçalho → **Capa** (palco) → **Manifesto** (palco) → As cenas �
 
 ### Como os palcos funcionam (para quem for mexer)
 - Cada palco é uma `section.stage` alta (240 a 420 `svh`) com um `.pin` dentro, em `position: sticky`.
-- Um único manipulador de rolagem no `main.js` (com `requestAnimationFrame`) calcula o progresso de cada palco, de 0 a 1, e escreve variáveis CSS em `:root` (`--hero-type-y`, `--manifesto-wipe`, `--rail-x`, `--packet-*`, `--season-*`). O resto é CSS.
+- Um único manipulador de rolagem no `main.js` (com `requestAnimationFrame`) calcula o progresso de cada palco, de 0 a 1, e escreve variáveis CSS em `:root` (`--manifesto-wipe`, `--rail-x`, `--packet-*`, `--season-*`). O resto é CSS.
+- O "CONVERGENTE" gigante do rodapé é ajustado pelo `main.js` para ocupar exatamente a largura do conteúdo em qualquer tela.
 - Os desenhos (traços da capa, placas das etapas, fluxograma do POP, curvas de nível) são `<canvas>` gerados com semente fixa, então saem iguais a cada visita.
 - Texto do DOM só é reescrito quando a fase muda (POP e frentes), não a cada quadro.
 
@@ -66,7 +66,7 @@ Convertidas para JPG de 1000x1500, cerca de 100 a 130 KB cada.
 
 | Onde | Arquivo | Original |
 |---|---|---|
-| Compartilhamento (og:image) | `assets/img/azul-sorriso.jpg` | IMG_0361 |
+| Capa, assinatura do manifesto e compartilhamento (og:image) | `assets/img/azul-sorriso.jpg` | IMG_0361 |
 | Método 360 | `assets/img/notebook-sorriso.jpg` | IMG_0373 |
 | Raio-X | `assets/img/ampulheta-retrato.jpg` | IMG_0385 |
 | Podcast | `assets/img/wassily-sorriso.jpg` | IMG_0392 |

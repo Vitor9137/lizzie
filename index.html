@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Caveat:wght@600&family=Figtree:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=4">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
 </head>
 <body>
 
@@ -55,32 +55,34 @@
 
   <main id="conteudo">
 
-    <!-- 1 · CAPA: cartaz sobre traços que saem da bagunça e convergem -->
-    <section class="stage stage--hero escuro" id="topo" data-stage="hero">
-      <div class="pin">
-        <canvas class="hero__campo" aria-hidden="true"></canvas>
-        <ul class="hero__fluxos" aria-hidden="true">
-          <li class="f-p">Processos</li>
-          <li class="f-g">Pessoas</li>
-          <li class="f-t">Tecnologia</li>
-        </ul>
-        <p class="hero__junta" aria-hidden="true">uma operação inteira</p>
-        <div class="hero__cartaz">
-          <p class="hero__linha1" data-words>Se tudo passa por você, sua empresa não tem processo.</p>
-          <h1 class="hero__linha2" aria-label="Se tudo passa por você, sua empresa não tem processo. Tem você."><span class="poster" style="--chars:9">Tem você.</span></h1>
-          <p class="hero__lead" data-words>A ConverGente mapeia, documenta e implanta os processos da sua empresa, e fica do seu lado até a rotina funcionar.</p>
+    <!-- 1 · CAPA: quem é, o que faz, e a assinatura das três frentes convergindo -->
+    <section class="hero escuro" id="topo">
+      <canvas class="hero__campo" aria-hidden="true"></canvas>
+      <div class="container hero__wrap">
+        <div class="hero__texto">
+          <p class="hero__olho" data-rev><span class="hero__tres" aria-hidden="true"><i></i><i></i><i></i></span>Consultoria em processos, pessoas e tecnologia</p>
+          <h1 class="hero__titulo">
+            <span class="hero__linha1" data-words>Se tudo passa por você, sua empresa não tem processo.</span>
+            <span class="hero__linha2" data-rev style="--d:.45s">Tem você.</span>
+          </h1>
+          <p class="hero__lead" data-words>A ConverGente mapeia, documenta e implanta os processos da sua empresa, e fica do seu lado até a rotina funcionar sem depender de você.</p>
           <div class="hero__btns">
-            <a class="btn btn--amarelo" href="#diagnostico" data-rev style="--d:.5s">Agendar conversa de diagnóstico</a>
-            <a class="btn btn--vazado" href="#manifesto" data-rev style="--d:.58s">Rolar e ver o avesso</a>
+            <a class="btn btn--amarelo" href="#diagnostico" data-rev style="--d:.55s">Agendar conversa de diagnóstico</a>
+            <a class="btn btn--vazado" href="#etapas" data-rev style="--d:.62s">Como funciona</a>
           </div>
         </div>
-        <ul class="hero__meta" aria-label="Destaques">
-          <li data-rev style="--d:.6s">ConverGente · BH</li>
-          <li data-rev style="--d:.68s">Gestão estratégica desde 2011</li>
-          <li data-rev style="--d:.76s">Parceira oficial Omie</li>
-          <li data-rev style="--d:.84s">Prosa de Gestão · +100 mil views/mês <span class="pending pending--claro">a confirmar</span></li>
-        </ul>
+        <figure class="hero__foto" data-rev style="--d:.15s">
+          <img src="assets/img/azul-sorriso.jpg" alt="Lizziê Oliveira, fundadora da ConverGente, sorrindo, sentada numa poltrona de madeira" width="1000" height="1500" fetchpriority="high">
+          <span class="hero__selo">Parceira oficial Omie</span>
+          <figcaption><b>Lizziê Oliveira</b><span>Fundadora da ConverGente</span></figcaption>
+        </figure>
       </div>
+      <ul class="hero__meta" aria-label="Destaques">
+        <li data-rev style="--d:.6s">Belo Horizonte · presencial ou remoto</li>
+        <li data-rev style="--d:.68s">Gestão estratégica desde 2011</li>
+        <li data-rev style="--d:.76s">Parceira oficial Omie</li>
+        <li data-rev style="--d:.84s">Prosa de Gestão · +100 mil views/mês <span class="pending pending--claro">a confirmar</span></li>
+      </ul>
     </section>
 
     <!-- 2 · MANIFESTO: a frase se preenche de baixo para cima -->
@@ -88,10 +90,13 @@
       <div class="pin">
         <p class="rotulo">Manifesto</p>
         <div class="manifesto">
-          <p class="manifesto__base">Depender do dono quase nunca é falta de gente boa. É escolha. E escolha a gente muda <em>com método.</em></p>
-          <p class="manifesto__tinta" aria-hidden="true">Depender do dono quase nunca é falta de gente boa. É escolha. E escolha a gente muda <em>com método.</em></p>
+          <p class="manifesto__base"><span class="m1">Depender do dono quase nunca é falta de gente boa.</span> <span class="m2">É escolha.</span> <span class="m3">E escolha a gente muda <em>com método.</em></span></p>
+          <p class="manifesto__tinta" aria-hidden="true"><span class="m1">Depender do dono quase nunca é falta de gente boa.</span> <span class="m2">É escolha.</span> <span class="m3">E escolha a gente muda <em>com método.</em></span></p>
         </div>
-        <p class="manifesto__assina">Lizziê Oliveira, fundadora da ConverGente</p>
+        <div class="manifesto__assina">
+          <img src="assets/img/azul-sorriso.jpg" alt="" width="64" height="64" loading="lazy">
+          <p><span class="assinatura">Lizziê</span><small>Lizziê Oliveira, fundadora da ConverGente</small></p>
+        </div>
       </div>
     </section>
 
@@ -465,37 +470,48 @@
   </main>
 
   <footer class="footer escuro">
-    <div class="container footer__top">
-      <div class="footer__marca" data-rev>
-        <a href="#topo" class="logo logo--claro" aria-label="Voltar ao topo">
-          <svg class="marca" viewBox="0 0 40 40" aria-hidden="true">
-            <path class="marca__p" d="M3 8 C 14 8, 16 20, 30 20" />
-            <path class="marca__g" d="M3 20 H 30" />
-            <path class="marca__t" d="M3 32 C 14 32, 16 20, 30 20" />
-            <circle cx="32" cy="20" r="4.5" />
-          </svg>
-          <span>Conver<b>Gente</b></span>
-        </a>
-        <p>Pessoas, Processos e Tecnologia. Consultoria de gestão estratégica conduzida por Lizziê Oliveira, em Belo Horizonte.</p>
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__marca" data-rev>
+          <a href="#topo" class="logo logo--claro" aria-label="ConverGente, voltar ao topo">
+            <svg class="marca" viewBox="0 0 40 40" aria-hidden="true">
+              <path class="marca__p" d="M3 8 C 14 8, 16 20, 30 20" />
+              <path class="marca__g" d="M3 20 H 30" />
+              <path class="marca__t" d="M3 32 C 14 32, 16 20, 30 20" />
+              <circle cx="32" cy="20" r="4.5" />
+            </svg>
+            <span>Conver<b>Gente</b></span>
+          </a>
+          <p>Consultoria de gestão estratégica conduzida por Lizziê Oliveira. A gente organiza processos, prepara pessoas e implanta tecnologia, e fica do seu lado até a rotina funcionar.</p>
+        </div>
+        <nav class="footer__col" aria-label="Rodapé">
+          <p class="footer__tit" data-rev>Navegue</p>
+          <a href="#etapas" data-rev style="--d:.05s">Consultoria</a>
+          <a href="#frentes" data-rev style="--d:.1s">Três frentes</a>
+          <a href="https://metodo360.site/" target="_blank" rel="noopener" data-rev style="--d:.15s">Método 360 <span aria-hidden="true">↗</span></a>
+          <a href="#podcast" data-rev style="--d:.2s">Prosa de Gestão</a>
+          <a href="#perguntas" data-rev style="--d:.25s">Perguntas</a>
+        </nav>
+        <div class="footer__col">
+          <p class="footer__tit" data-rev style="--d:.05s">Contato</p>
+          <a data-wa data-rev style="--d:.1s">WhatsApp (31) 99445-8913</a>
+          <a href="https://www.instagram.com/lizzie.soliveira/" target="_blank" rel="noopener" data-rev style="--d:.15s">Instagram @lizzie.soliveira</a>
+          <span data-rev style="--d:.2s">cgente.com.br</span>
+        </div>
+        <div class="footer__col">
+          <p class="footer__tit" data-rev style="--d:.1s">Atendimento</p>
+          <span data-rev style="--d:.15s">Belo Horizonte, MG</span>
+          <span data-rev style="--d:.2s">Presencial ou remoto</span>
+          <span data-rev style="--d:.25s">Parceira oficial Omie</span>
+          <a class="footer__cta" href="#diagnostico" data-rev style="--d:.3s">Agendar diagnóstico <span aria-hidden="true">→</span></a>
+        </div>
       </div>
-      <nav class="footer__nav" aria-label="Rodapé">
-        <a href="#etapas" data-rev style="--d:.05s">Consultoria</a>
-        <a href="#frentes" data-rev style="--d:.1s">Três frentes</a>
-        <a href="https://metodo360.site/" target="_blank" rel="noopener" data-rev style="--d:.15s">Método 360</a>
-        <a href="#podcast" data-rev style="--d:.2s">Prosa de Gestão</a>
-        <a href="#diagnostico" data-rev style="--d:.25s">Agendar diagnóstico</a>
-      </nav>
-      <div class="footer__contato">
-        <strong data-rev style="--d:.05s">Contato</strong>
-        <a data-wa data-rev style="--d:.1s">WhatsApp (31) 99445-8913</a>
-        <a href="https://www.instagram.com/lizzie.soliveira/" target="_blank" rel="noopener" data-rev style="--d:.15s">Instagram @lizzie.soliveira</a>
-        <span data-rev style="--d:.2s">cgente.com.br</span>
+      <p class="footer__gigante" aria-hidden="true"><span class="footer__palavra">Conver<b>Gente</b></span></p>
+      <div class="footer__bottom">
+        <span>© <span class="ano">2026</span> ConverGente · CNPJ [nova razão social a definir]</span>
+        <span class="footer__lema">Pessoas · Processos · Tecnologia</span>
+        <a href="#topo" class="footer__topo">Voltar ao topo <span aria-hidden="true">↑</span></a>
       </div>
-    </div>
-    <p class="footer__gigante" aria-hidden="true"><span class="poster" style="--chars:11">Conver<b>Gente</b></span></p>
-    <div class="container footer__bottom">
-      <span>© <span class="ano">2026</span> ConverGente. CNPJ [nova razão social a definir].</span>
-      <span>Pessoas · Processos · Tecnologia</span>
     </div>
   </footer>
 
@@ -503,6 +519,6 @@
     <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z" /><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.3-1.8-.9-.9.8a4 4 0 0 1-2.2-2.2l.8-.9-.9-1.8L9.5 9" /></svg>
   </a>
 
-  <script src="assets/js/main.js?v=4"></script>
+  <script src="assets/js/main.js?v=5"></script>
 </body>
 </html>

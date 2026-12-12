@@ -93,7 +93,7 @@
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     });
   }, { threshold: 0.12 });
-  $$('[data-rev], [data-words], .filme').forEach(el => io.observe(el));
+  $$('[data-rev], [data-words], .filme, .footer__gigante').forEach(el => io.observe(el));
 
   // clip-path esconde a área do próprio elemento, então observamos o pai
   const imgIO = new IntersectionObserver((entries) => {
@@ -107,11 +107,12 @@
 
   /* =========================================================
      CANVAS 1 · Capa: traços que saem da bagunça e convergem
-     em três fluxos (o desenho da marca)
+     em três fluxos na foto da Lizziê (o desenho da marca)
      ========================================================= */
   const campo = $('.hero__campo');
-  const heroStage = $('[data-stage="hero"]');
-  let heroP = 0, campoDados = null;
+  const hero = $('.hero');
+  const heroFoto = $('.hero__foto');
+  let campoDados = null, campoInicio = 0;
 
   const montarCampo = () => {
     const { ctx, w, h } = prepararCanvas(campo);
@@ -120,6 +121,12 @@
     const PTS = 30;
     const cores = [COR.laranja, COR.rosa, COR.amarelo];
     const tracos = [];
+    const cr = campo.getBoundingClientRect();
+    const fr = heroFoto ? heroFoto.getBoundingClientRect() : { left: w * .7, top: h * .3, width: 0, height: h * .4 };
+    const vertical = fr.top - cr.top > h * .45;
+    const alvo = vertical
+      ? { vertical, x: fr.left - cr.left + fr.width / 2, y: fr.top - cr.top }
+      : { vertical, x: fr.left - cr.left, y: fr.top - cr.top + fr.height / 2 };
     for (let i = 0; i < n; i++) {
       const k = i % 3;
       // bagunça: passeio aleatório que rebate nas bordas
@@ -133,30 +140,45 @@
         if (x < 0 || x > w) { ang = Math.PI - ang; x = clamp(x, 0, w); }
         if (y < 0 || y > h) { ang = -ang; y = clamp(y, 0, h); }
       }
-      // ordem: três fluxos que se encontram à direita
+      // ordem: três fluxos que convergem na foto (ao lado no desktop, abaixo no celular)
       const o = rnd() * 2 - 1;
-      const y0 = h * [.22, .5, .78][k];
-      const yc = h * .5;
       const ordem = [];
       for (let j = 0; j < PTS; j++) {
         const s = j / (PTS - 1);
-        const t = clamp(s / .82);
+        const t = clamp(s / .9);
         const sm = t * t * (3 - 2 * t);
-        ordem.push([lerp(-w * .02, w * 1.02, s), lerp(y0, yc, sm) + o * (26 * (1 - sm) + 3)]);
+        const abre = o * (30 * (1 - sm) + 3);
+        if (alvo.vertical) {
+          const x0 = w * [.18, .5, .82][k];
+          ordem.push([lerp(x0, alvo.x, sm) + abre, lerp(-h * .02, alvo.y + h * .06, s)]);
+        } else {
+          const y0 = h * [.2, .5, .8][k];
+          ordem.push([lerp(-w * .02, alvo.x + w * .06, s), lerp(y0, alvo.y, sm) + abre]);
+        }
       }
       tracos.push({ caos, ordem, cor: cores[k], fase: rnd() * 6.28, alfa: .32 + rnd() * .4, largura: 1 + rnd() * 1.2 });
     }
     campoDados = { ctx, w, h, tracos, PTS };
+    const txt = $('.hero__texto');
+    if (txt) {
+      const tr = txt.getBoundingClientRect();
+      const mask = alvo.vertical
+        ? (() => { const fim = tr.bottom - cr.top; return `linear-gradient(180deg, transparent ${fim - 40}px, #000 ${Math.min(alvo.y, fim + 60)}px)`; })()
+        : (() => { const fim = tr.right - cr.left; return `linear-gradient(90deg, transparent ${fim - tr.width * .45}px, #000 ${fim + 24}px)`; })();
+      campo.style.webkitMaskImage = mask;
+      campo.style.maskImage = mask;
+    }
   };
 
   const desenharCampo = (tempo) => {
     if (!campoDados) return;
     const { ctx, w, h, tracos, PTS } = campoDados;
-    const e = reduce ? .6 : suave(seg(heroP, .04, .8));
+    // da bagunça à ordem nos primeiros segundos, sem depender da rolagem
+    const e = reduce ? 1 : suave(clamp((tempo - campoInicio - 500) / 2600));
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = 'round';
     tracos.forEach(tr => {
-      const deriva = (1 - e) * 14;
+      const deriva = (1 - e) * 14 + 1.5;
       ctx.beginPath();
       let px, py;
       for (let j = 0; j < PTS; j++) {
@@ -170,7 +192,7 @@
         px = x; py = y;
       }
       ctx.strokeStyle = tr.cor;
-      ctx.globalAlpha = tr.alfa * (.42 + .58 * e);
+      ctx.globalAlpha = tr.alfa * (.5 + .2 * e);
       ctx.lineWidth = tr.largura;
       ctx.stroke();
     });
@@ -186,10 +208,11 @@
   const iniciarCampo = () => {
     if (campoLoop || reduce) return;
     campoLoop = true;
+    if (!campoInicio) campoInicio = performance.now();
     requestAnimationFrame(loopCampo);
   };
   if (campo) {
-    new IntersectionObserver(([e]) => { campoVisivel = e.isIntersecting; if (campoVisivel) iniciarCampo(); }).observe(heroStage);
+    new IntersectionObserver(([e]) => { campoVisivel = e.isIntersecting; if (campoVisivel) iniciarCampo(); }).observe(hero);
   }
 
   /* =========================================================
@@ -336,8 +359,25 @@
     ctx.globalAlpha = 1;
   };
 
+  // logo gigante do rodapé: ocupa exatamente a largura do conteúdo, em qualquer tela
+  const palavra = $('.footer__palavra');
+  const ajustarPalavra = () => {
+    if (!palavra) return;
+    // a fonte tem eixo de tamanho óptico: a largura não escala em linha reta, então ajusta em passadas
+    const alvo = palavra.parentElement.clientWidth;
+    let tam = 100;
+    for (let i = 0; i < 4; i++) {
+      palavra.style.fontSize = `${tam}px`;
+      const larg = palavra.offsetWidth;
+      if (!larg) return;
+      tam = tam * alvo / larg * .997;
+    }
+    palavra.style.fontSize = `${tam.toFixed(2)}px`;
+  };
+
   const placas = $$('.placa');
   const desenharTudo = () => {
+    ajustarPalavra();
     if (campo) { montarCampo(); desenharCampo(performance.now()); }
     placas.forEach(desenharPlaca);
     desenharFluxoPop();
@@ -350,7 +390,7 @@
      PALCOS + navegação: um único manipulador de rolagem
      ========================================================= */
   const stage = (nome) => $(`[data-stage="${nome}"]`);
-  const st = { hero: heroStage, manifesto: stage('manifesto'), trilho: stage('trilho'), pop: stage('pop'), frentes: stage('frentes') };
+  const st = { manifesto: stage('manifesto'), trilho: stage('trilho'), pop: stage('pop'), frentes: stage('frentes') };
   const progresso = (el) => {
     if (!el) return 0;
     const r = el.getBoundingClientRect();
@@ -403,18 +443,9 @@
     const y = scrollY, vh = innerHeight;
 
     if (!reduce) {
-      // 1 · capa
-      const ph = progresso(st.hero);
-      heroP = ph;
-      const hh = seg(ph, .12, .85);
-      raiz.setProperty('--hero-type-y', `${(-90 * hh).toFixed(2)}px`);
-      raiz.setProperty('--hero-type-scale', (1 - .26 * hh).toFixed(4));
-      raiz.setProperty('--hero-type-alpha', (1 - seg(ph, .3, .82)).toFixed(3));
-      raiz.setProperty('--hero-end', seg(ph, .72, .95).toFixed(3));
-
       // 2 · manifesto
       const pm = progresso(st.manifesto);
-      raiz.setProperty('--manifesto-wipe', `${(seg(pm, .06, .8) * 100).toFixed(2)}%`);
+      raiz.setProperty('--manifesto-wipe', `${(seg(pm, .02, .78) * 100).toFixed(2)}%`);
       raiz.setProperty('--manifesto-scale', (1 + .05 * pm).toFixed(4));
 
       // 3 · trilho
