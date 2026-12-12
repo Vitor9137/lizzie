@@ -82,13 +82,23 @@
   const nav = $('.nav');
   const waFloat = $('.wa-float');
   const diag = $('#diagnostico');
-  let lastY = scrollY, ticking = false;
+  // Cabeçalho: some depois de descer um pouco e volta no primeiro movimento para cima.
+  // A descida é somada entre quadros, porque rolando devagar (ou no touchpad)
+  // cada quadro anda só 1 ou 2 px.
+  const DESCIDA_PARA_ESCONDER = 24;
+  let lastY = scrollY, descida = 0, ticking = false;
   const onScroll = () => {
     const y = scrollY, vh = innerHeight;
-    nav.classList.toggle('is-scrolled', y > 20);
-    nav.classList.toggle('is-hidden', y > vh && y > lastY + 4 && !document.body.classList.contains('menu-open'));
-    if (y < lastY - 4 || y <= vh) nav.classList.remove('is-hidden');
+    const delta = y - lastY;
     lastY = y;
+    nav.classList.toggle('is-scrolled', y > 20);
+    if (delta < 0 || y <= vh * 0.5 || document.body.classList.contains('menu-open')) {
+      descida = 0;
+      nav.classList.remove('is-hidden');
+    } else if (delta > 0) {
+      descida += delta;
+      if (descida > DESCIDA_PARA_ESCONDER) nav.classList.add('is-hidden');
+    }
     const r = diag.getBoundingClientRect();
     const noForm = r.top < vh * 0.8 && r.bottom > 0;
     waFloat.classList.toggle('is-visible', y > vh * 0.7 && !noForm);
