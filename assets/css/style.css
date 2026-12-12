@@ -34,7 +34,6 @@
   --ease: cubic-bezier(.2, .7, .1, 1);
 
   /* valores iniciais; o main.js reescreve a cada quadro de rolagem */
-  --rail-x: 0px;
   --rail-meter: 0;
   --packet-alpha: 0;
   --packet-enter: 38px;
@@ -283,18 +282,33 @@ ul, ol { list-style: none; }
 .trilho__cab { width: 100%; max-width: var(--max); margin: 0 auto; padding-inline: var(--pad); display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 32px; }
 .trilho__cab .rotulo { grid-column: 1 / -1; margin-bottom: 14px; }
 .h2--trilho { margin-bottom: 0; max-width: 20ch; font-size: clamp(30px, 4vw, 56px); }
-.dica {
-  display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border: var(--linha); background: transparent; color: var(--tinta); cursor: pointer;
-  font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; transition: background .3s var(--ease), color .3s var(--ease);
+.trilho__setas { display: flex; gap: 8px; }
+.trilho__setas[hidden] { display: none; }
+.trilho__seta {
+  width: 48px; height: 48px; display: grid; place-items: center; border: var(--linha); background: transparent; color: var(--tinta); cursor: pointer;
+  font-size: 20px; line-height: 1; transition: background .25s var(--ease), color .25s var(--ease), opacity .25s var(--ease);
 }
-.dica:hover { background: var(--tinta); color: var(--off); }
-.dica[hidden] { display: none; }
+.trilho__seta:hover:not(:disabled) { background: var(--tinta); color: var(--off); }
+.trilho__seta:disabled { opacity: .3; cursor: default; }
+/* carrossel: rola na horizontal (setas, arrastar, dedo) e encaixa em cada cartão */
 .trilho {
-  display: flex; gap: 20px; width: max-content; max-width: none;
-  padding-inline: max(var(--pad), calc((100vw - var(--max)) / 2 + var(--pad))) var(--pad);
-  transform: translate3d(calc(var(--rail-x) * -1), 0, 0); will-change: transform;
+  --borda: max(var(--pad), calc((100vw - var(--max)) / 2 + var(--pad)));
+  display: flex; gap: 20px; width: 100%; overflow-x: auto; overscroll-behavior-x: contain;
+  padding: 2px var(--pad) 2px var(--borda); scroll-padding-inline: var(--borda) var(--pad); scroll-snap-type: x mandatory;
+  scrollbar-width: none; cursor: grab;
 }
-.carta { flex: 0 0 clamp(250px, 26vw, 330px); border: var(--linha); background: var(--papel); display: flex; flex-direction: column; }
+.trilho::-webkit-scrollbar { display: none; }
+/* antes de abrir, nada rola: os cartões ainda estão fora do lugar */
+.trilho:not(.is-aberto) { overflow-x: hidden; scroll-snap-type: none; }
+.trilho.is-arrastando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.trilho:focus-visible { outline: 2px solid var(--laranja); outline-offset: -2px; }
+.carta { flex: 0 0 clamp(250px, 26vw, 330px); border: var(--linha); background: var(--papel); display: flex; flex-direction: column; scroll-snap-align: start; }
+/* abertura: os cartões chegam da direita, um logo atrás do outro */
+.trilho .carta {
+  opacity: 0; transform: translate3d(calc(55vw + var(--i) * 48px), 0, 0);
+  transition: transform 1s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 70ms), opacity .5s ease-out calc(var(--i) * 70ms);
+}
+.trilho.is-aberto .carta { opacity: 1; transform: none; }
 .placa { width: 100%; aspect-ratio: 5 / 4; border-bottom: var(--linha); background: var(--off); }
 .carta__corpo { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .carta__n { font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--laranja-txt); }
@@ -677,7 +691,7 @@ ul, ol { list-style: none; }
   .hero__meta li:nth-child(n+3) { display: none; }
   .hero__btns .btn--vazado { display: none; }
   .trilho__cab { grid-template-columns: 1fr; }
-  .dica { margin-top: 12px; }
+  .trilho__setas { margin-top: 16px; }
   .carta { flex-basis: min(78vw, 300px); }
   .carta__texto { font-size: 14.5px; }
   .cenas__lista { grid-template-columns: 1fr; }
@@ -713,8 +727,8 @@ ul, ol { list-style: none; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .pop__copy, .papel, .papel__picote { transform: none !important; opacity: 1 !important; }
   .manifesto__tinta > span, .papel__fluxo { clip-path: none !important; }
-  .trilho { transform: none !important; width: auto; flex-wrap: wrap; justify-content: center; }
+  .trilho .carta { opacity: 1; transform: none; }
   .trilho__medidor i, .pop__medidor i { transform: none; }
-  .dica, .pop__medidor { display: none; }
+  .pop__medidor { display: none; }
   [data-rev], .w > span, .reveal-img, .footer__palavra { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }

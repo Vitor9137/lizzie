@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Caveat:wght@600&family=Figtree:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/style.css?v=11">
 </head>
 <body>
 
@@ -162,16 +162,19 @@
         <div class="trilho__cab">
           <p class="rotulo">Consultoria de processos</p>
           <h2 class="h2 h2--trilho" data-words>Do diagnóstico à rotina, com a gente do lado.</h2>
-          <button class="dica" type="button" aria-pressed="false">Pausar etapas</button>
+          <div class="trilho__setas">
+            <button class="trilho__seta" type="button" data-dir="-1" aria-label="Etapa anterior" disabled>←</button>
+            <button class="trilho__seta" type="button" data-dir="1" aria-label="Próxima etapa">→</button>
+          </div>
         </div>
-        <ol class="trilho">
-          <li class="carta" data-rev style="--d:.04s"><canvas class="placa" data-ordem="0" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 01</p><h3 class="carta__titulo">Diagnóstico</h3><p class="carta__texto">Uma conversa franca sobre onde a operação trava e onde o dinheiro escapa.</p><p class="carta__entrega"><span>Você recebe</span>Escopo, cronograma e orçamento fechados</p></div></li>
-          <li class="carta" data-rev style="--d:.1s"><canvas class="placa" data-ordem="1" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 02</p><h3 class="carta__titulo">Mapeamento</h3><p class="carta__texto">Entrevistamos todas as pessoas envolvidas, não só o dono. Aparece o processo real.</p><p class="carta__entrega"><span>Você recebe</span>O processo como ele acontece hoje</p></div></li>
-          <li class="carta" data-rev style="--d:.16s"><canvas class="placa" data-ordem="2" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 03</p><h3 class="carta__titulo">POP e fluxograma</h3><p class="carta__texto">Cada processo vira procedimento escrito e fluxo desenhado, numa linguagem que a equipe segue.</p><p class="carta__entrega"><span>Você recebe</span>POPs e fluxogramas da operação</p></div></li>
-          <li class="carta" data-rev style="--d:.22s"><canvas class="placa" data-ordem="3" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 04</p><h3 class="carta__titulo">Gargalos</h3><p class="carta__texto">Onde trava, quem acumula função e se a pessoa certa está no cargo certo.</p><p class="carta__entrega"><span>Você recebe</span>Mapa de gargalos e ajuste de papéis</p></div></li>
-          <li class="carta" data-rev style="--d:.28s"><canvas class="placa" data-ordem="4" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 05</p><h3 class="carta__titulo">Indicadores</h3><p class="carta__texto">Poucos números que mostram se a rotina funciona, sem precisar perguntar pra ninguém.</p><p class="carta__entrega"><span>Você recebe</span>Indicadores definidos e acompanhados</p></div></li>
-          <li class="carta" data-rev style="--d:.34s"><canvas class="placa" data-ordem="5" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 06</p><h3 class="carta__titulo">Treinamento</h3><p class="carta__texto">A equipe aprende o novo jeito de trabalhar na prática, com quem desenhou o processo junto.</p><p class="carta__entrega"><span>Você recebe</span>Equipe treinada e responsáveis definidos</p></div></li>
-          <li class="carta" data-rev style="--d:.4s"><canvas class="placa" data-ordem="6" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 07</p><h3 class="carta__titulo">Acompanhamento</h3><p class="carta__texto">A gente fica junto enquanto a rotina se firma, ajustando o que for preciso.</p><p class="carta__entrega"><span>Você recebe</span>Rotina de pé e 30 dias de suporte</p></div></li>
+        <ol class="trilho" aria-label="Etapas da consultoria" tabindex="0">
+          <li class="carta" style="--i:0"><canvas class="placa" data-ordem="0" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 01</p><h3 class="carta__titulo">Diagnóstico</h3><p class="carta__texto">Uma conversa franca sobre onde a operação trava e onde o dinheiro escapa.</p><p class="carta__entrega"><span>Você recebe</span>Escopo, cronograma e orçamento fechados</p></div></li>
+          <li class="carta" style="--i:1"><canvas class="placa" data-ordem="1" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 02</p><h3 class="carta__titulo">Mapeamento</h3><p class="carta__texto">Entrevistamos todas as pessoas envolvidas, não só o dono. Aparece o processo real.</p><p class="carta__entrega"><span>Você recebe</span>O processo como ele acontece hoje</p></div></li>
+          <li class="carta" style="--i:2"><canvas class="placa" data-ordem="2" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 03</p><h3 class="carta__titulo">POP e fluxograma</h3><p class="carta__texto">Cada processo vira procedimento escrito e fluxo desenhado, numa linguagem que a equipe segue.</p><p class="carta__entrega"><span>Você recebe</span>POPs e fluxogramas da operação</p></div></li>
+          <li class="carta" style="--i:3"><canvas class="placa" data-ordem="3" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 04</p><h3 class="carta__titulo">Gargalos</h3><p class="carta__texto">Onde trava, quem acumula função e se a pessoa certa está no cargo certo.</p><p class="carta__entrega"><span>Você recebe</span>Mapa de gargalos e ajuste de papéis</p></div></li>
+          <li class="carta" style="--i:4"><canvas class="placa" data-ordem="4" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 05</p><h3 class="carta__titulo">Indicadores</h3><p class="carta__texto">Poucos números que mostram se a rotina funciona, sem precisar perguntar pra ninguém.</p><p class="carta__entrega"><span>Você recebe</span>Indicadores definidos e acompanhados</p></div></li>
+          <li class="carta" style="--i:5"><canvas class="placa" data-ordem="5" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 06</p><h3 class="carta__titulo">Treinamento</h3><p class="carta__texto">A equipe aprende o novo jeito de trabalhar na prática, com quem desenhou o processo junto.</p><p class="carta__entrega"><span>Você recebe</span>Equipe treinada e responsáveis definidos</p></div></li>
+          <li class="carta" style="--i:6"><canvas class="placa" data-ordem="6" aria-hidden="true"></canvas><div class="carta__corpo"><p class="carta__n">Etapa 07</p><h3 class="carta__titulo">Acompanhamento</h3><p class="carta__texto">A gente fica junto enquanto a rotina se firma, ajustando o que for preciso.</p><p class="carta__entrega"><span>Você recebe</span>Rotina de pé e 30 dias de suporte</p></div></li>
         </ol>
         <div class="trilho__medidor" aria-hidden="true"><i></i></div>
       </div>
@@ -537,6 +540,6 @@
     <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z" /><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.3-1.8-.9-.9.8a4 4 0 0 1-2.2-2.2l.8-.9-.9-1.8L9.5 9" /></svg>
   </a>
 
-  <script src="assets/js/main.js?v=10"></script>
+  <script src="assets/js/main.js?v=11"></script>
 </body>
 </html>

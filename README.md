@@ -15,8 +15,8 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
   - Uma legenda sobre a foto explica o que está acontecendo: cada cor é uma frente (laranja processos, rosa pessoas, amarelo tecnologia), e a frase muda com a animação ("Hoje, cada tarefa corre para um lado…", "Com método, cada coisa encontra seu caminho…", "Juntas, as três frentes viram uma operação que anda sem depender de você."). Tem barra de progresso e botão "Ver de novo". Os textos ficam em `FASES`, no `main.js`.
 - **Manifesto**: a frase em três tempos aparece bem clara (rascunho) e a tinta escreve cada parte sozinha, da esquerda para a direita. Depois entra a assinatura da Lizziê, com foto em retrato.
 - **Etapas da consultoria**:
-  - As 7 etapas são cartões que deslizam sozinhos na horizontal, direto até a última etapa (cerca de 5 s), e depois voltam ao começo.
-  - Param com o mouse em cima dos cartões, e o botão "Pausar etapas" segura o movimento de vez. Em telas onde todos os cartões cabem, não há movimento e o botão some.
+  - As 7 etapas são um carrossel. Quando a seção entra na tela, os cartões chegam da direita para a esquerda, um logo atrás do outro (cerca de 1 s), sem precisar parar em cima.
+  - Depois, a pessoa navega pelas setas, arrastando com o mouse, deslizando o dedo ou pelas setas do teclado. Cada cartão encaixa no lugar. Em telas onde todos cabem, as setas somem.
   - O fluxograma de cada cartão vai da bagunça (etapa 1) à ordem (etapa 7).
 - **O POP que se escreve**:
   - Um POP de exemplo ("Faturamento") se monta sozinho em cerca de 3 segundos: o fluxograma se desenha, os campos saem de "pendente" e ganham responsável, indicador e data de revisão.
@@ -36,7 +36,8 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
 
 ### Como os palcos funcionam (para quem for mexer)
 - Cada palco é uma `section.stage` de altura normal. O manifesto é só CSS: a classe `is-in` dispara as transições.
-- Etapas, POP e curvas usam um `relogio()` no `main.js` (`requestAnimationFrame`) que só anda com a seção visível e escreve variáveis CSS em `:root` (`--rail-x`, `--rail-meter`, `--packet-*`). O tempo de cada um fica no `main.js` (`VELOCIDADE`, `FIM`, `VOLTA`, `POP_MS`). Regra: cada animação se resolve em 1 a 3 s, no ritmo das entradas do resto do site..
+- As etapas são um carrossel com rolagem nativa (`scroll-snap`); a abertura é CSS disparado pela classe `is-aberto`.
+- POP e curvas usam um `relogio()` no `main.js` (`requestAnimationFrame`) que só anda com a seção visível e escreve variáveis CSS em `:root` (`--packet-*`). O tempo de cada um fica no `main.js` (`POP_MS`). Regra: cada animação se resolve em 1 a 3 s, no ritmo das entradas do resto do site..
 - A rolagem cuida apenas do cabeçalho e do botão flutuante do WhatsApp.
 - O "CONVERGENTE" gigante do rodapé é ajustado pelo `main.js` para ocupar exatamente a largura do conteúdo em qualquer tela.
 - Os desenhos (traços da capa, placas das etapas, fluxograma do POP, curvas de nível) são `<canvas>` gerados com semente fixa, então saem iguais a cada visita.

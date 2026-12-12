@@ -11,7 +11,6 @@
   const seg = (p, a, b) => clamp((p - a) / (b - a));
   const suave = (t) => 1 - Math.pow(1 - t, 3);
   const lerp = (a, b, t) => a + (b - a) * t;
-  const vaiVem = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const DPR = Math.min(2, window.devicePixelRatio || 1);
 
   /* ---------- Configuração ---------- */
@@ -465,47 +464,61 @@
     }), { threshold: [0, .1, .2, .3, .45, .6, .8] }).observe(el);
   };
 
-  // 3 · trilho: desliza direto até a última etapa, segura um instante e volta ao começo
+  // 3 · trilho: carrossel que abre da direita para a esquerda quando entra na tela
   const trilho = $('.trilho');
-  const dica = $('.dica');
+  const setas = $('.trilho__setas');
   let medirTrilho = () => {};
-  if (trilho && !reduce) {
-    const INICIO = 500, FIM = 1600, VOLTA = 900, VELOCIDADE = .24; // px por ms na ida
-    let m = { viagem: 0, n: 0, ida: 1 };
-    medirTrilho = () => {
-      const viagem = Math.max(0, trilho.scrollWidth - innerWidth);
-      m = { viagem, n: viagem > 0 ? 1 : 0, ida: Math.max(2200, viagem / VELOCIDADE) };
-      if (dica) dica.hidden = m.n === 0;
+  if (trilho) {
+    const [antes, depois] = $$('.trilho__seta');
+    const fim = () => Math.max(0, trilho.scrollWidth - trilho.clientWidth);
+    const passoCarta = () => { const c = trilho.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : trilho.clientWidth; };
+    const atualizar = () => {
+      const f = fim(), x = trilho.scrollLeft;
+      raiz.setProperty('--rail-meter', f ? clamp(x / f).toFixed(4) : '1');
+      if (antes) antes.disabled = x <= 2;
+      if (depois) depois.disabled = x >= f - 2;
     };
-    const posicao = (t) => {
-      if (!m.n) return 0;
-      const ciclo = INICIO + m.ida + FIM + VOLTA;
-      const q = t % ciclo;
-      if (q < INICIO) return 0;
-      if (q < INICIO + m.ida) return m.viagem * vaiVem((q - INICIO) / m.ida);
-      if (q < INICIO + m.ida + FIM) return m.viagem;
-      return lerp(m.viagem, 0, vaiVem((q - INICIO - m.ida - FIM) / VOLTA));
-    };
-    const rel = relogio((t) => {
-      const x = posicao(t);
-      raiz.setProperty('--rail-x', `${x.toFixed(1)}px`);
-      raiz.setProperty('--rail-meter', m.viagem ? (x / m.viagem).toFixed(4) : '0');
+    medirTrilho = () => { if (setas) setas.hidden = fim() <= 2; atualizar(); };
+    trilho.addEventListener('scroll', atualizar, { passive: true });
+    [antes, depois].forEach(b => b && b.addEventListener('click', () => {
+      trilho.scrollBy({ left: +b.dataset.dir * passoCarta(), behavior: reduce ? 'auto' : 'smooth' });
+    }));
+    trilho.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      trilho.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * passoCarta(), behavior: reduce ? 'auto' : 'smooth' });
+    });
+    // arrastar com o mouse (no toque, a rolagem nativa já resolve)
+    let arraste = null;
+    trilho.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      arraste = { x: e.clientX, inicio: trilho.scrollLeft, moveu: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!arraste) return;
+      const dx = e.clientX - arraste.x;
+      if (!arraste.moveu && Math.abs(dx) > 4) { arraste.moveu = true; trilho.classList.add('is-arrastando'); }
+      if (arraste.moveu) trilho.scrollLeft = arraste.inicio - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!arraste) return;
+      const moveu = arraste.moveu; arraste = null;
+      if (!moveu) return;
+      // solta e encaixa no cartão mais próximo
+      const alvo = Math.round(trilho.scrollLeft / passoCarta()) * passoCarta();
+      trilho.classList.remove('is-arrastando');
+      trilho.scrollTo({ left: Math.min(alvo, fim()), behavior: reduce ? 'auto' : 'smooth' });
     });
     medirTrilho();
-    rel.zerar();
-    // pausa com o mouse em cima das cartas e no botão (movimento automático precisa de pausa)
-    let manual = false, mouse = false;
-    const pausa = () => rel.pausar(manual || mouse);
-    trilho.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { mouse = true; pausa(); } });
-    trilho.addEventListener('pointerleave', () => { mouse = false; pausa(); });
-    if (dica) dica.addEventListener('click', () => {
-      manual = !manual;
-      dica.textContent = manual ? 'Continuar etapas' : 'Pausar etapas';
-      dica.setAttribute('aria-pressed', String(manual));
-      pausa();
-    });
-    vigiar(st.trilho, rel.tocar, rel.zerar);
-  } else if (dica) dica.hidden = true;
+    // abre assim que o topo dos cartões entra na tela, sem precisar parar em cima
+    if (reduce) trilho.classList.add('is-aberto');
+    else new IntersectionObserver((es, o) => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      trilho.classList.add('is-aberto'); o.disconnect();
+      // enquanto os cartões chegam, eles alargam a área rolável: mede de novo no fim
+      setTimeout(medirTrilho, 1600);
+    }), { rootMargin: '0px 0px -12% 0px' }).observe(trilho);
+  }
 
   // 4 · POP: fases acendem os marcos em sequência; o texto do DOM só muda quando a fase muda
   const marcos = $$('.marco');
