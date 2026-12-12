@@ -163,8 +163,8 @@
     if (txt) {
       const tr = txt.getBoundingClientRect();
       const mask = alvo.vertical
-        ? (() => { const fim = tr.bottom - cr.top; return `linear-gradient(180deg, transparent ${fim - 40}px, #000 ${Math.min(alvo.y, fim + 60)}px)`; })()
-        : (() => { const fim = tr.right - cr.left; return `linear-gradient(90deg, transparent ${fim - tr.width * .45}px, #000 ${fim + 24}px)`; })();
+        ? (() => { const fim = tr.bottom - cr.top; return `linear-gradient(180deg, rgba(0,0,0,.5) ${fim - 40}px, #000 ${Math.min(alvo.y, fim + 60)}px)`; })()
+        : (() => { const fim = tr.right - cr.left; return `linear-gradient(90deg, rgba(0,0,0,.55) ${fim - tr.width * .5}px, #000 ${fim + 24}px)`; })();
       campo.style.webkitMaskImage = mask;
       campo.style.maskImage = mask;
     }
@@ -174,7 +174,7 @@
     if (!campoDados) return;
     const { ctx, w, h, tracos, PTS } = campoDados;
     // da bagunça à ordem nos primeiros segundos, sem depender da rolagem
-    const e = reduce ? 1 : suave(clamp((tempo - campoInicio - 500) / 2600));
+    const e = reduce ? 1 : suave(clamp((tempo - campoInicio - 1400) / 3600));
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = 'round';
     tracos.forEach(tr => {
@@ -192,7 +192,7 @@
         px = x; py = y;
       }
       ctx.strokeStyle = tr.cor;
-      ctx.globalAlpha = tr.alfa * (.5 + .2 * e);
+      ctx.globalAlpha = tr.alfa * (.62 + .2 * e);
       ctx.lineWidth = tr.largura;
       ctx.stroke();
     });
