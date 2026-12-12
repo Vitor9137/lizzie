@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConverGente | Consultoria em processos, pessoas e tecnologia</title>
+  <meta name="description" content="A ConverGente mapeia, documenta e implanta os processos da sua empresa e fica ao seu lado até a rotina funcionar. Consultoria de gestão conduzida por Lizziê Oliveira.">
+  <meta property="og:title" content="ConverGente | Pessoas, Processos e Tecnologia">
+  <meta property="og:description" content="Se tudo passa por você, sua empresa não tem processo. Tem você.">
+  <meta property="og:image" content="assets/img/azul-sorriso.jpg">
+  <meta name="theme-color" content="#3A245B">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=1">
+</head>
+<body>
+
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Navegação -->
+  <header class="nav">
+    <a href="#topo" class="logo" aria-label="ConverGente, início">
+      <svg class="logo__marca" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h9l6 8-6 8H4" /><path d="M28 8h-9l-6 8 6 8h9" /></svg>
+      <span>Conver<b>Gente</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <a href="#avesso">O avesso</a>
+      <a href="#metodo">Método 360</a>
+      <a href="#raio-x">Raio-X</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+    <a class="btn btn--roxo btn--sm nav__cta" href="#diagnostico">Agendar diagnóstico</a>
+    <button class="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+  </header>
+
+  <div class="menu" id="menu" aria-hidden="true">
+    <button class="menu__fechar" type="button" aria-label="Fechar menu"><span></span><span></span></button>
+    <nav aria-label="Menu">
+      <a href="#avesso"><small>02</small>O avesso</a>
+      <a href="#metodo"><small>04</small>Método 360</a>
+      <a href="#raio-x"><small>05</small>Raio-X</a>
+      <a href="#servicos"><small>06</small>Serviços</a>
+      <a href="#sobre"><small>09</small>Sobre</a>
+    </nav>
+    <a class="btn btn--amarelo" href="#diagnostico">Agendar diagnóstico</a>
+  </div>
+
+  <main id="conteudo">
+
+    <!-- CAPA -->
+    <section class="hero grade" id="topo">
+      <div class="hero__wrap">
+        <div class="hero__texto">
+          <p class="eyebrow hero__eyebrow" data-reveal>Consultoria em gestão de processos</p>
+          <h1 class="hero__titulo" data-reveal>Se tudo passa por você, sua empresa não tem processo. <em>Tem você.</em></h1>
+          <p class="hero__lead" data-reveal>A ConverGente mapeia, documenta e implanta os processos da sua empresa, e fica do seu lado até a rotina funcionar de verdade. Equipe treinada, operação documentada e você de volta ao lugar de quem lidera.</p>
+          <div class="hero__btns" data-reveal>
+            <a class="btn btn--roxo" href="#diagnostico">Agendar conversa de diagnóstico</a>
+            <a class="btn btn--linha" href="#avesso">Ver como funciona</a>
+          </div>
+        </div>
+
+        <figure class="hero__foto" data-reveal>
+          <div class="hero__moldura">
+            <img src="assets/img/hero-azul-cadeira.jpg" alt="Lizziê Oliveira, fundadora da ConverGente, sentada com a mão no queixo" width="1000" height="1500" fetchpriority="high">
+          </div>
+          <!-- cotas de "planta baixa" em volta da foto -->
+          <span class="cota cota--v" aria-hidden="true"></span>
+          <span class="cota cota--h" aria-hidden="true"></span>
+          <ul class="hero__notas">
+            <li class="nota nota--1"><b>Desde 2011</b>em gestão estratégica</li>
+            <li class="nota nota--2"><b>Parceira oficial Omie</b>Programa de Consultores</li>
+            <li class="nota nota--3"><b>Prosa de Gestão</b>podcast apresentado por Lizziê</li>
+          </ul>
+        </figure>
+      </div>
+    </section>
+
+    <section class="selos" aria-label="Destaques">
+      <ul>
+        <li><b>Desde 2011</b><span>em gestão estratégica</span></li>
+        <li><b>Omie</b><span>parceira oficial do Programa de Consultores</span></li>
+        <li><b>+<span data-count="100">100</span> mil</b><span>visualizações por mês no Prosa de Gestão</span></li>
+        <li><b><span data-count="12">12</span> meses</b><span>de implementação acompanhada no Método 360</span></li>
+        <li><b><span data-count="30">30</span> dias</b><span>de suporte pós-projeto em todo projeto</span></li>
+      </ul>
+      <span class="pending">Números a confirmar</span>
+    </section>
+
+    <!-- CENAS -->
+    <section class="cenas" id="cenas">
+      <div class="container">
+        <span class="eyebrow" data-reveal>01 · As cenas</span>
+        <h2 class="h2" data-reveal>Você se reconhece em <em>alguma dessas</em>?</h2>
+        <ol class="cenas__lista">
+          <li class="cena" data-reveal><span class="cena__n">01</span><h3>O processo mora na sua cabeça</h3><p>Quando alguém sai de férias ou pede as contas, o jeito de fazer vai embora junto.</p></li>
+          <li class="cena" data-reveal style="--d:.08s"><span class="cena__n">02</span><h3>A equipe trava esperando você</h3><p>Tudo precisa da sua aprovação, então nada anda quando você não está por perto.</p></li>
+          <li class="cena" data-reveal style="--d:.16s"><span class="cena__n">03</span><h3>O retrabalho come o lucro</h3><p>A venda entra, mas o dinheiro escapa em erro, refação e informação desencontrada.</p></li>
+          <li class="cena" data-reveal style="--d:.24s"><span class="cena__n">04</span><h3>Você apaga incêndio em vez de liderar</h3><p>O dia acaba cheio e a estratégia fica, de novo, pra semana que vem.</p></li>
+        </ol>
+        <p class="frase" data-reveal>Depender do dono quase nunca é falta de gente boa. Na maioria das vezes, é escolha. <em>E escolha a gente muda com método.</em></p>
+      </div>
+    </section>
+
+    <!-- O AVESSO DA OPERAÇÃO -->
+    <section class="avesso grade" id="avesso">
+      <div class="container">
+        <div class="avesso__topo">
+          <div>
+            <span class="eyebrow" data-reveal>02 · O avesso da operação</span>
+            <h2 class="h2" data-reveal>O organograma diz uma coisa. <em>A operação faz outra.</em></h2>
+          </div>
+          <div class="avesso__chave" role="group" aria-label="Ver a operação" data-reveal>
+            <button type="button" class="chave is-on" data-estado="antes" aria-pressed="true">Antes</button>
+            <button type="button" class="chave" data-estado="depois" aria-pressed="false">Depois</button>
+          </div>
+        </div>
+
+        <figure class="avesso__mapa" data-estado="antes">
+          <svg class="mapa mapa--largo" viewBox="0 0 1000 560" role="img" aria-labelledby="mapa-legenda"></svg>
+          <svg class="mapa mapa--estreito" viewBox="0 0 360 700" role="img" aria-labelledby="mapa-legenda"></svg>
+          <figcaption id="mapa-legenda" class="avesso__legenda" aria-live="polite">
+            <span class="leg leg--antes"><b>Antes.</b> Seis áreas e um gargalo só: toda decisão espera a mesma pessoa.</span>
+            <span class="leg leg--depois"><b>Depois.</b> Cada área sabe o que fazer, quem faz e quando passa adiante. O dono acompanha por indicadores e volta a liderar.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- DIFERENCIAL -->
+    <section class="diferencial">
+      <div class="container">
+        <span class="eyebrow" data-reveal>03 · O que muda</span>
+        <h2 class="h2" data-reveal>A maioria das consultorias entrega um raio-X e vai embora. <em>A gente fica até funcionar.</em></h2>
+        <div class="comparo">
+          <div class="comparo__col comparo__col--comum" data-reveal>
+            <h3>O que costuma acontecer</h3>
+            <ul>
+              <li>Um diagnóstico em PDF que vai pra gaveta</li>
+              <li>Fluxograma bonito que ninguém segue</li>
+              <li>Conversa só com o dono, nunca com quem executa</li>
+              <li>Você sozinho pra colocar tudo em prática</li>
+            </ul>
+          </div>
+          <div class="comparo__col comparo__col--cg" data-reveal style="--d:.1s">
+            <h3>Como a ConverGente trabalha</h3>
+            <ul>
+              <li>Implementação acompanhada, do diagnóstico à rotina</li>
+              <li>Entrevista com todas as pessoas envolvidas no processo</li>
+              <li>Olhar comportamental: a pessoa certa no cargo certo</li>
+              <li>Equipe treinada e orçamento fechado antes de começar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÉTODO 360 -->
+    <section class="metodo" id="metodo">
+      <div class="container">
+        <div class="metodo__topo">
+          <span class="eyebrow" data-reveal>04 · Método 360</span>
+          <h2 class="h2" data-reveal>Do diagnóstico à rotina que funciona <em>sem você em tudo.</em></h2>
+          <p class="lead" data-reveal>Sete etapas e 12 meses de implementação acompanhada. Escolha uma etapa para ver o que acontece e o que você recebe.</p>
+        </div>
+
+        <div class="trilha" role="tablist" aria-label="Etapas do Método 360" data-reveal>
+          <button class="etapa is-on" role="tab" id="et-1" aria-controls="painel-etapa" aria-selected="true"><span>01</span>Diagnóstico</button>
+          <button class="etapa" role="tab" id="et-2" aria-controls="painel-etapa" aria-selected="false" tabindex="-1"><span>02</span>Mapeamento</button>
+          <button class="etapa" role="tab" id="et-3" aria-controls="painel-etapa" aria-selected="false" tabindex="-1"><span>03</span>POP e fluxograma</button>
+          <button class="etapa" role="tab" id="et-4" aria-controls="painel-etapa" aria-selected="false" tabindex="-1"><span>04</span>Gargalos</button>
+          <button class="etapa" role="tab" id="et-5" aria-controls="painel-etapa" aria-selected="false" tabindex="-1"><span>05</span>Indicadores</button>
+          <button class="etapa" role="tab" id="et-6" aria-controls="painel-etapa" aria-selected="false" tabindex="-1"><span>06</span>Treinamento</button>
+          <button class="etapa" role="tab" id="et-7" aria-controls="painel-etapa" aria-selected="false" tabindex="-1"><span>07</span>Acompanhamento</button>
+        </div>
+
+        <div class="metodo__corpo">
+          <div class="painel" id="painel-etapa" role="tabpanel" aria-labelledby="et-1" data-reveal>
+            <div class="painel__cab"><span class="painel__n">01</span><h3 class="painel__titulo">Diagnóstico</h3></div>
+            <p class="painel__texto">Uma conversa franca sobre onde a operação trava e onde o dinheiro escapa. Saímos dela com escopo, cronograma e orçamento fechados.</p>
+            <div class="painel__entrega"><small>O que você recebe</small><span>Escopo, cronograma e orçamento fechados antes de começar</span></div>
+            <div class="painel__progresso" aria-hidden="true"><i></i></div>
+          </div>
+          <figure class="metodo__foto reveal-img">
+            <img src="assets/img/vinho-luminaria.jpg" alt="Lizziê Oliveira de vestido vinho, sentada ao lado de uma luminária" loading="lazy" width="1000" height="1500">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- RAIO-X -->
+    <section class="raiox grade" id="raio-x">
+      <div class="container">
+        <div class="raiox__topo">
+          <div>
+            <span class="eyebrow" data-reveal>05 · Raio-X</span>
+            <h2 class="h2" data-reveal>Casos reais, contados <em>em três tempos.</em></h2>
+            <p class="lead" data-reveal>Nomes preservados. A cena, onde escapava dinheiro ou tempo, e o conserto.</p>
+          </div>
+          <div class="raiox__abas" role="tablist" aria-label="Casos" data-reveal>
+            <button class="aba is-on" role="tab" id="caso-1" aria-controls="painel-caso" aria-selected="true">Indústria</button>
+            <button class="aba" role="tab" id="caso-2" aria-controls="painel-caso" aria-selected="false" tabindex="-1">Holding</button>
+            <button class="aba" role="tab" id="caso-3" aria-controls="painel-caso" aria-selected="false" tabindex="-1">Locação de equipamentos médicos</button>
+          </div>
+        </div>
+
+        <div class="raiox__corpo">
+          <figure class="raiox__foto reveal-img">
+            <img src="assets/img/ampulheta.jpg" alt="Mãos segurando uma ampulheta" loading="lazy" width="1000" height="1500">
+          </figure>
+          <div class="tempos" id="painel-caso" role="tabpanel" aria-labelledby="caso-1">
+            <article class="tempo tempo--cena" data-reveal><small>1 · A cena</small><p data-campo="cena">Uma indústria tentou implantar o Omie três vezes, com três consultorias diferentes. Nas três, o sistema não saiu do papel.</p></article>
+            <svg class="tempo__seta" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h34M28 4l8 8-8 8" /></svg>
+            <article class="tempo tempo--escape" data-reveal style="--d:.1s"><small>2 · Onde escapava</small><p data-campo="escapa">[Detalhar com a Lizziê: onde travava a cada tentativa e quanto tempo e dinheiro isso consumiu.]</p></article>
+            <svg class="tempo__seta" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h34M28 4l8 8-8 8" /></svg>
+            <article class="tempo tempo--conserto" data-reveal style="--d:.2s"><small>3 · O conserto</small><p data-campo="conserto">Na quarta tentativa, com a ConverGente, o sistema foi implantado. [Detalhar o que foi feito diferente e o resultado.]</p></article>
+          </div>
+        </div>
+        <span class="placeholder-tag">Casos 2 e 3 provisórios</span>
+      </div>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section class="servicos" id="servicos">
+      <div class="container">
+        <span class="eyebrow" data-reveal>06 · Serviços</span>
+        <h2 class="h2" data-reveal>Três frentes <em>que se conectam.</em></h2>
+        <div class="frentes">
+          <article class="frente" data-reveal>
+            <span class="frente__tag">Processos</span>
+            <h3>Consultoria em gestão de processos</h3>
+            <p>Mapeamento, POP, fluxograma, indicadores e implantação acompanhada da operação. É onde mora o Método 360.</p>
+            <a class="link-seta" href="#diagnostico" data-assunto="Consultoria de processos">Quero organizar minha operação</a>
+          </article>
+          <article class="frente" data-reveal style="--d:.08s">
+            <span class="frente__tag">Pessoas</span>
+            <h3>Treinamentos, palestras e mentorias</h3>
+            <p>Liderança, comunicação assertiva, cultura de feedback, produtividade e encantamento do cliente, no formato que a sua equipe precisa.</p>
+            <a class="link-seta" href="#diagnostico" data-assunto="Treinamento ou palestra">Quero treinar minha equipe</a>
+          </article>
+          <article class="frente" data-reveal style="--d:.16s">
+            <span class="frente__tag">Tecnologia</span>
+            <h3>Implantação e migração do ERP Omie</h3>
+            <p>Parceira oficial do Programa de Consultores Omie. Saneamento de dados, cadastros, cenários fiscais, financeiro e treinamento da equipe.</p>
+            <a class="link-seta" href="#diagnostico" data-assunto="Implantação Omie">Quero implantar o Omie</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEM SURPRESA + DEPOIMENTOS -->
+    <section class="garantias">
+      <div class="container">
+        <span class="eyebrow" data-reveal>07 · Sem surpresa</span>
+        <ul class="garantias__lista">
+          <li data-reveal><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg><div><h3>Orçamento fechado antes de começar</h3><p>Sem surpresa na cobrança.</p></div></li>
+          <li data-reveal style="--d:.08s"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg><div><h3>Escopo e cronograma explícitos</h3><p>Você sabe o que acontece em cada etapa.</p></div></li>
+          <li data-reveal style="--d:.16s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z" /></svg><div><h3>30 dias de suporte pós-projeto</h3><p>Direto no WhatsApp, incluso em todo projeto.</p></div></li>
+        </ul>
+
+        <div class="depoimentos" data-reveal>
+          <blockquote class="depo">
+            <p>Espaço reservado para um depoimento do Google de cliente de migração ou implantação Omie.</p>
+            <footer><strong>Nome do cliente</strong><span>Cargo · Segmento</span></footer>
+          </blockquote>
+          <blockquote class="depo">
+            <p>Espaço reservado para o relato de um cliente de consultoria de processos ou de revisão completa de ERP: o desafio, o trabalho e o que mudou.</p>
+            <footer><strong>Nome do cliente</strong><span>Cargo · Segmento</span></footer>
+          </blockquote>
+          <span class="placeholder-tag">conteúdo provisório</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PODCAST -->
+    <section class="podcast" id="podcast">
+      <div class="container podcast__wrap">
+        <div class="podcast__texto">
+          <span class="eyebrow eyebrow--amarelo" data-reveal>08 · Podcast</span>
+          <h2 class="h2" data-reveal>Prosa de <em>Gestão.</em></h2>
+          <p class="lead" data-reveal>Ideias e provocações sobre gestão, sem jargão e sem fórmula pronta. Idealizado e apresentado por Lizziê Oliveira, com coprodução da Capital Social.</p>
+          <ul class="canais" data-reveal>
+            <li>YouTube</li><li>Spotify</li><li>Instagram</li><li>LinkedIn</li><li>TikTok</li><li>Kwai</li>
+          </ul>
+          <a class="btn btn--amarelo" href="#podcast" data-reveal>Assistir aos episódios</a>
+        </div>
+        <figure class="podcast__foto reveal-img">
+          <img src="assets/img/wassily-sorriso.jpg" alt="Lizziê Oliveira sorrindo, sentada em uma poltrona de couro preto" loading="lazy" width="1000" height="1500">
+          <figcaption><span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>No ar no YouTube e no Spotify</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section class="sobre grade" id="sobre">
+      <div class="container sobre__wrap">
+        <div class="sobre__fotos">
+          <figure class="sobre__principal reveal-img"><img src="assets/img/cafe-sorriso.jpg" alt="Lizziê Oliveira rindo, com uma caneca de café nas mãos" loading="lazy" width="1000" height="1500"></figure>
+          <figure class="sobre__menor reveal-img"><img src="assets/img/bussola.jpg" alt="Mãos segurando uma bússola" loading="lazy" width="1000" height="1500"></figure>
+        </div>
+        <div class="sobre__texto">
+          <span class="eyebrow" data-reveal>09 · Quem conduz</span>
+          <h2 class="h2" data-reveal>Oi, eu sou <em>a Lizziê.</em></h2>
+          <p class="lead" data-reveal>Trabalho com gestão estratégica desde 2011. Já sentei do lado de donos de indústria, varejo, hotel, contabilidade, escritório de advocacia e logística, e aprendi que porte e segmento dizem pouco. O que muda tudo é a postura de quem lidera.</p>
+          <p data-reveal>Por isso eu não entrego relatório e vou embora. Fico até o processo funcionar na prática, com a equipe treinada e a rotina de pé. Tem coisa que se resolve num café, e tem coisa que pede método. As duas eu faço com gosto.</p>
+          <p class="assinatura" data-reveal>Eu não prometo o que não posso cumprir.</p>
+          <ul class="sobre__selos" data-reveal>
+            <li>Parceira oficial Omie</li>
+            <li>Apresentadora do Prosa de Gestão</li>
+            <li>Palestrante</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERGUNTAS -->
+    <section class="perguntas" id="perguntas">
+      <div class="container container--estreito">
+        <span class="eyebrow" data-reveal>10 · Perguntas</span>
+        <h2 class="h2" data-reveal>Perguntas que <em>sempre chegam.</em></h2>
+        <div class="faq" data-reveal>
+          <details open>
+            <summary>Quanto custa?</summary>
+            <p>Cada projeto tem orçamento fechado antes de começar, de acordo com o escopo e o cronograma. Sem surpresa na cobrança. Na conversa de diagnóstico a gente entende o tamanho do desafio e te passa o valor.</p>
+          </details>
+          <details>
+            <summary>Quanto tempo dura um projeto?</summary>
+            <p>Depende do escopo. Projetos de processo costumam levar alguns meses, e o Método 360 prevê 12 meses de implementação acompanhada.</p>
+          </details>
+          <details>
+            <summary>O atendimento é presencial ou remoto?</summary>
+            <p>Os dois. O remoto atende empresas de qualquer lugar, e o presencial é combinado conforme a necessidade do projeto.</p>
+          </details>
+          <details>
+            <summary>Preciso usar Omie pra contratar a consultoria?</summary>
+            <p>Não. A consultoria de processos funciona com qualquer sistema. Se a sua empresa usa ou quer implantar o Omie, a gente também cuida disso.</p>
+          </details>
+          <details>
+            <summary>O que acontece quando o projeto termina?</summary>
+            <p>Todo projeto inclui 30 dias de suporte pós-projeto pelo WhatsApp, pra ajustar o que aparecer depois da entrega.</p>
+          </details>
+          <details>
+            <summary>Pra quem a ConverGente não é?</summary>
+            <p>Pra quem procura só o menor preço ou quer que o relatório bata sem lastro na operação real. A gente trabalha melhor com quem já provou que o negócio funciona e quer sair do lugar de gargalo.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIAGNÓSTICO -->
+    <section class="diagnostico" id="diagnostico">
+      <div class="container diagnostico__wrap">
+        <div class="diagnostico__texto">
+          <span class="eyebrow eyebrow--amarelo" data-reveal>11 · O próximo passo</span>
+          <h2 class="h2" data-reveal>Vamos conversar sobre <em>a sua operação?</em></h2>
+          <p class="lead" data-reveal>Conta um pouco da sua empresa. Em seguida você recebe uma mensagem no WhatsApp pra marcar a conversa de diagnóstico.</p>
+          <ul class="checks" data-reveal>
+            <li><span>Primeira conversa sem custo <span class="pending pending--claro">a confirmar</span></span></li>
+            <li><span>Atendimento remoto ou presencial</span></li>
+            <li><span>Orçamento fechado antes de qualquer início</span></li>
+          </ul>
+          <p class="diagnostico__direto" data-reveal>Prefere falar direto? <a data-wa>WhatsApp (31) 99445-8913</a></p>
+        </div>
+
+        <div class="form-card" data-reveal>
+          <form class="form" id="form-diagnostico" novalidate>
+            <div class="form__linha">
+              <div class="campo"><label for="f-nome">Seu nome</label><input id="f-nome" name="nome" type="text" autocomplete="name" required></div>
+              <div class="campo"><label for="f-empresa">Empresa</label><input id="f-empresa" name="empresa" type="text" autocomplete="organization"></div>
+            </div>
+            <div class="campo"><label for="f-whats">WhatsApp</label><input id="f-whats" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="(31) 90000-0000" required></div>
+            <div class="campo"><label for="f-assunto">Você procura</label>
+              <select id="f-assunto" name="assunto">
+                <option>Consultoria de processos</option>
+                <option>Treinamento ou palestra</option>
+                <option>Implantação Omie</option>
+                <option>Ainda não sei, quero conversar</option>
+              </select>
+            </div>
+            <div class="campo"><label for="f-aprova">Hoje, quem aprova quase tudo na empresa?</label>
+              <select id="f-aprova" name="aprova">
+                <option>Eu</option>
+                <option>Eu e meus sócios</option>
+                <option>Os gestores de cada área</option>
+                <option>Cada um resolve do seu jeito</option>
+              </select>
+            </div>
+            <div class="campo"><label for="f-erp">Sua empresa usa algum ERP?</label>
+              <select id="f-erp" name="erp">
+                <option>Omie</option>
+                <option>Outro sistema</option>
+                <option>Ainda não usamos</option>
+              </select>
+            </div>
+            <div class="campo"><label for="f-dor">O que mais trava a operação hoje?</label><textarea id="f-dor" name="dor" rows="3"></textarea></div>
+            <p class="form__erro" role="alert" hidden>Preencha seu nome e um WhatsApp válido, com DDD.</p>
+            <button class="btn btn--roxo btn--cheio" type="submit">Quero agendar minha conversa</button>
+            <p class="form__nota">Seus dados ficam só com a ConverGente e servem apenas para esse contato.</p>
+          </form>
+          <div class="form__ok" hidden tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7 12.5l3.2 3.2L17 9" /></svg>
+            <h3>Recebido, obrigada!</h3>
+            <p class="form__ok-texto">Daqui a pouco chega uma mensagem no seu WhatsApp pra gente marcar a conversa de diagnóstico.</p>
+            <button type="button" class="form__de-novo">Enviar outra resposta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__top">
+      <div class="footer__marca">
+        <a href="#topo" class="logo logo--claro" aria-label="Voltar ao topo">
+          <svg class="logo__marca" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h9l6 8-6 8H4" /><path d="M28 8h-9l-6 8 6 8h9" /></svg>
+          <span>Conver<b>Gente</b></span>
+        </a>
+        <p>Pessoas, Processos e Tecnologia. Consultoria de gestão estratégica conduzida por Lizziê Oliveira.</p>
+      </div>
+      <nav class="footer__nav" aria-label="Rodapé">
+        <a href="#metodo">Método 360</a>
+        <a href="#raio-x">Raio-X</a>
+        <a href="#podcast">Prosa de Gestão</a>
+        <a href="#diagnostico">Agendar diagnóstico</a>
+      </nav>
+      <div class="footer__contato">
+        <strong>Contato</strong>
+        <a data-wa>WhatsApp (31) 99445-8913</a>
+        <a href="https://www.instagram.com/lizzie.soliveira/" target="_blank" rel="noopener">Instagram @lizzie.soliveira</a>
+        <span>cgente.com.br</span>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span class="ano">2026</span> ConverGente. CNPJ [nova razão social a definir].</span>
+      <span>Pessoas · Processos · Tecnologia</span>
+    </div>
+  </footer>
+
+  <a class="wa-float" data-wa aria-label="Conversar no WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z" /><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.3-1.8-.9-.9.8a4 4 0 0 1-2.2-2.2l.8-.9-.9-1.8L9.5 9" /></svg>
+  </a>
+
+  <script src="assets/js/main.js?v=1"></script>
+</body>
+</html>
