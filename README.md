@@ -56,7 +56,7 @@ Convertidas para JPG de 1000x1500, em média 130 KB cada.
 | Capa | `assets/img/hero-azul-cadeira.jpg` | IMG_0360 |
 | Compartilhamento (og:image) | `assets/img/azul-sorriso.jpg` | IMG_0361 |
 | Método 360 | `assets/img/vinho-luminaria.jpg` | IMG_0381 |
-| Raio-X | `assets/img/ampulheta.jpg` | IMG_0386 |
+| Raio-X | `assets/img/ampulheta-retrato.jpg` | IMG_0385 |
 | Podcast | `assets/img/wassily-sorriso.jpg` | IMG_0392 |
 | Sobre (principal) | `assets/img/cafe-sorriso.jpg` | IMG_0380 |
 | Sobre (detalhe) | `assets/img/bussola.jpg` | IMG_0388 |

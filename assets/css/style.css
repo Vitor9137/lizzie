@@ -382,7 +382,7 @@ em { font-style: normal; }
 .aba.is-on { background: var(--roxo); color: var(--branco); border-color: var(--roxo); }
 .raiox__corpo { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 2.25fr); gap: 24px; align-items: stretch; }
 .raiox__foto { border-radius: 20px; overflow: hidden; min-height: 320px; }
-.raiox__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.raiox__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .tempos { display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr) 32px minmax(0, 1fr); align-items: stretch; gap: 8px; }
 .tempos.is-trocando .tempo p { opacity: 0; }
 .tempo { background: var(--off); border-radius: 16px; padding: 24px; border-top: 4px solid var(--roxo); display: flex; flex-direction: column; gap: 14px; }
@@ -576,7 +576,8 @@ em { font-style: normal; }
   .trilha::before, .trilha::after { display: none; }
   .etapa { flex: 0 0 auto; min-width: 104px; scroll-snap-align: start; }
   .raiox__corpo { grid-template-columns: 1fr; }
-  .raiox__foto { min-height: 0; max-height: 300px; }
+  .raiox__foto { min-height: 0; max-height: 340px; }
+  .raiox__foto img { object-position: 50% 32%; }
   .tempos { grid-template-columns: 1fr; }
   .tempo__seta { transform: rotate(90deg); justify-self: center; }
   .podcast__wrap, .sobre__wrap, .diagnostico__wrap { grid-template-columns: 1fr; }
