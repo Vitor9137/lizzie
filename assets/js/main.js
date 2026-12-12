@@ -1,6 +1,7 @@
 /* ConverGente · interações do site
-   Um único manipulador de rolagem (rAF + trava de reentrada) escreve as
-   variáveis CSS de todos os palcos em :root. O resto é CSS. */
+   Os palcos animam sozinhos quando aparecem na tela (relógio em rAF que só
+   corre com a seção visível) e escrevem variáveis CSS em :root.
+   A rolagem cuida apenas da navegação. */
 (() => {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -10,6 +11,7 @@
   const seg = (p, a, b) => clamp((p - a) / (b - a));
   const suave = (t) => 1 - Math.pow(1 - t, 3);
   const lerp = (a, b, t) => a + (b - a) * t;
+  const vaiVem = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const DPR = Math.min(2, window.devicePixelRatio || 1);
 
   /* ---------- Configuração ---------- */
@@ -93,7 +95,7 @@
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     });
   }, { threshold: 0.12 });
-  $$('[data-rev], [data-words], .filme, .footer__gigante').forEach(el => io.observe(el));
+  $$('[data-rev], [data-words], .filme, .footer__gigante, .manifesto').forEach(el => io.observe(el));
 
   // clip-path esconde a área do próprio elemento, então observamos o pai
   const imgIO = new IntersectionObserver((entries) => {
@@ -368,20 +370,29 @@
      CANVAS 4 · Curvas de nível das três frentes
      ========================================================= */
   const curvas = $('.frentes__curvas');
-  const desenharCurvas = () => {
-    if (!curvas) return;
-    const { ctx, w, h } = prepararCanvas(curvas);
+  let curvasCtx = null, tempoCurvas = 0;
+  const prepararCurvas = () => { if (curvas) curvasCtx = prepararCanvas(curvas); };
+  const desenharCurvas = (tempo = tempoCurvas) => {
+    if (!curvasCtx) return;
+    tempoCurvas = tempo;
+    const { ctx, w, h } = curvasCtx;
+    const f = tempo / 1000;
     ctx.clearRect(0, 0, w, h);
-    const cx = w * (w < 700 ? .7 : .74), cy = h * .42;
+    // o centro passeia devagar e as ondas correm de dentro para fora
+    const cx = w * (w < 700 ? .7 : .74) + Math.sin(f * .13) * w * .02;
+    const cy = h * .42 + Math.cos(f * .11) * h * .025;
     const maxR = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.05;
     const N = 22;
     for (let i = 0; i < N; i++) {
-      const r0 = maxR * (i + 1.4) / (N + 1);
+      const r0 = maxR * (i + 1.4) / (N + 1) * (1 + .018 * Math.sin(f * .55 - i * .32));
       const quinta = i % 5 === 4;
       ctx.beginPath();
       for (let k = 0; k <= 180; k++) {
         const t = (k / 180) * Math.PI * 2;
-        const r = r0 * (1 + .13 * Math.sin(3 * t + .7 + i * .05) + .07 * Math.sin(5 * t + 2.1 - i * .08) + .035 * Math.sin(8 * t + i * .3));
+        const r = r0 * (1
+          + .13 * Math.sin(3 * t + .7 + i * .05 + f * .16)
+          + .07 * Math.sin(5 * t + 2.1 - i * .08 - f * .22)
+          + .035 * Math.sin(8 * t + i * .3 + f * .3));
         const x = cx + Math.cos(t) * r * 1.18, y = cy + Math.sin(t) * r * .82;
         if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
@@ -416,25 +427,92 @@
     if (campo) { montarCampo(); desenharCampo(performance.now()); }
     placas.forEach(desenharPlaca);
     desenharFluxoPop();
+    prepararCurvas();
     desenharCurvas();
   };
   desenharTudo();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { desenharTudo(); onScroll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { desenharTudo(); medirTrilho(); onScroll(); });
 
   /* =========================================================
-     PALCOS + navegação: um único manipulador de rolagem
+     PALCOS: cada um toca sozinho quando aparece na tela
      ========================================================= */
   const stage = (nome) => $(`[data-stage="${nome}"]`);
-  const st = { manifesto: stage('manifesto'), trilho: stage('trilho'), pop: stage('pop'), frentes: stage('frentes') };
-  const progresso = (el) => {
-    if (!el) return 0;
-    const r = el.getBoundingClientRect();
-    const total = r.height - innerHeight;
-    return total > 0 ? clamp(-r.top / total) : 0;
-  };
-  const trilho = $('.trilho');
+  const st = { trilho: stage('trilho'), pop: stage('pop'), frentes: stage('frentes') };
 
-  // POP: fases acendem os marcos em sequência; o texto do DOM só muda quando a fase muda
+  // relógio que só anda enquanto toca; quadro(ms) devolve false para encerrar
+  const relogio = (quadro) => {
+    let id = 0, t = 0, antes = 0, parado = false;
+    const passo = (agora) => {
+      if (!parado) t += Math.min(agora - antes, 64);
+      antes = agora;
+      if (quadro(t) === false) { id = 0; return; }
+      id = requestAnimationFrame(passo);
+    };
+    const r = {
+      tocar() { if (id) return; antes = performance.now(); id = requestAnimationFrame(passo); },
+      parar() { cancelAnimationFrame(id); id = 0; },
+      zerar() { r.parar(); t = 0; quadro(0); },
+      pausar(v) { parado = v; },
+    };
+    return r;
+  };
+  // toca com boa parte da seção na tela; ao sair por completo, chama saiu()
+  const vigiar = (el, entrou, saiu) => {
+    if (!el) return;
+    new IntersectionObserver((es) => es.forEach(e => {
+      const visto = e.intersectionRatio >= .3 || e.intersectionRect.height >= innerHeight * .45;
+      if (visto) entrou(); else if (!e.isIntersecting) saiu();
+    }), { threshold: [0, .1, .2, .3, .45, .6, .8] }).observe(el);
+  };
+
+  // 3 · trilho: para em cada etapa, anda uma carta, e no fim volta ao começo
+  const trilho = $('.trilho');
+  const dica = $('.dica');
+  let medirTrilho = () => {};
+  if (trilho && !reduce) {
+    const PARADA = 2600, PASSO = 900, FIM = 3000, VOLTA = 1600;
+    let m = { viagem: 0, passo: 1, n: 0 };
+    medirTrilho = () => {
+      const c = trilho.children;
+      const viagem = Math.max(0, trilho.scrollWidth - innerWidth);
+      const passo = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 1;
+      m = { viagem, passo, n: viagem > 0 ? Math.ceil(viagem / passo - .05) : 0 };
+      if (dica) dica.hidden = m.n === 0;
+    };
+    const posicao = (t) => {
+      if (!m.n) return 0;
+      const S = PARADA + PASSO, ida = m.n * S, ciclo = ida + FIM + VOLTA;
+      const q = t % ciclo;
+      if (q < ida) {
+        const k = Math.floor(q / S), r = q - k * S;
+        const a = Math.min(k * m.passo, m.viagem), b = Math.min((k + 1) * m.passo, m.viagem);
+        return r < PARADA ? a : lerp(a, b, vaiVem((r - PARADA) / PASSO));
+      }
+      if (q < ida + FIM) return m.viagem;
+      return lerp(m.viagem, 0, vaiVem((q - ida - FIM) / VOLTA));
+    };
+    const rel = relogio((t) => {
+      const x = posicao(t);
+      raiz.setProperty('--rail-x', `${x.toFixed(1)}px`);
+      raiz.setProperty('--rail-meter', m.viagem ? (x / m.viagem).toFixed(4) : '0');
+    });
+    medirTrilho();
+    rel.zerar();
+    // pausa com o mouse em cima das cartas e no botão (movimento automático precisa de pausa)
+    let manual = false, mouse = false;
+    const pausa = () => rel.pausar(manual || mouse);
+    trilho.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { mouse = true; pausa(); } });
+    trilho.addEventListener('pointerleave', () => { mouse = false; pausa(); });
+    if (dica) dica.addEventListener('click', () => {
+      manual = !manual;
+      dica.textContent = manual ? 'Continuar etapas' : 'Pausar etapas';
+      dica.setAttribute('aria-pressed', String(manual));
+      pausa();
+    });
+    vigiar(st.trilho, rel.tocar, rel.zerar);
+  } else if (dica) dica.hidden = true;
+
+  // 4 · POP: fases acendem os marcos em sequência; o texto do DOM só muda quando a fase muda
   const marcos = $$('.marco');
   const statusTxt = $('.pop__status-txt');
   const STATUS = ['só na cabeça do dono', 'mapeado com quem executa', 'escrito em POP e fluxograma', 'equipe treinada', 'rodando sem você'];
@@ -447,7 +525,7 @@
   const aplicarFase = (f) => {
     if (f === faseAtual) return;
     faseAtual = f;
-    marcos.forEach((m, i) => m.classList.toggle('is-on', i < f));
+    marcos.forEach((el, i) => el.classList.toggle('is-on', i < f));
     if (statusTxt) statusTxt.textContent = STATUS[f];
     CAMPOS.forEach(c => {
       if (!c.el) return;
@@ -456,14 +534,69 @@
       c.el.classList.toggle('is-pendente', !ok);
     });
   };
-
-  const capitulos = $$('.capitulo');
-  let capAtual = -1;
-  const aplicarCapitulo = (c) => {
-    if (c === capAtual) return;
-    capAtual = c;
-    capitulos.forEach((el, i) => el.classList.toggle('is-on', i === c));
+  const POP_MS = 10000;
+  const aplicarPop = (pp) => {
+    const entra = suave(seg(pp, 0, .12));
+    raiz.setProperty('--packet-alpha', seg(pp, 0, .08).toFixed(3));
+    raiz.setProperty('--packet-enter', `${(38 * (1 - entra)).toFixed(2)}px`);
+    raiz.setProperty('--packet-scale', (.78 + .22 * suave(seg(pp, 0, .14))).toFixed(4));
+    raiz.setProperty('--packet-copy-x', `${(40 * (1 - entra)).toFixed(2)}px`);
+    raiz.setProperty('--packet-draw', seg(pp, .12, .36).toFixed(4));
+    raiz.setProperty('--packet-meter', pp.toFixed(4));
+    raiz.setProperty('--packet-cut', suave(seg(pp, .88, 1)).toFixed(4));
+    aplicarFase(Math.min(4, Math.floor(seg(pp, 0, .86) * 4.999)));
   };
+  if (reduce) aplicarFase(4);
+  else {
+    const relPop = relogio((t) => { const pp = clamp(t / POP_MS); aplicarPop(pp); return pp < 1; });
+    relPop.zerar();
+    vigiar(st.pop, relPop.tocar, relPop.zerar);
+  }
+
+  // 5 · frentes: só o fundo se mexe, os três tópicos ficam acesos
+  if (curvas && !reduce) {
+    const relCurvas = relogio((t) => { desenharCurvas(t); });
+    new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) relCurvas.tocar(); else relCurvas.parar(); })).observe(curvas);
+  }
+
+  /* ---------- Perguntas: abre e fecha com a altura animada, uma por vez ---------- */
+  const faqs = $$('.faq details');
+  const CURVA_FAQ = 'cubic-bezier(.65, 0, .35, 1)';
+  const movers = faqs.map((d) => {
+    const sum = $('summary', d), resp = $('p', d);
+    if (d.open) d.classList.add('is-aberto');
+    let anim = null, animResp = null;
+    const mover = (abrir) => {
+      d.classList.toggle('is-aberto', abrir);
+      if (reduce) { d.open = abrir; return; }
+      const de = d.offsetHeight;
+      if (anim) anim.cancel();
+      if (animResp) animResp.cancel();
+      d.open = true;
+      const aberto = d.offsetHeight;
+      const fechado = sum.offsetHeight + (d.offsetHeight - d.clientHeight);
+      const ate = abrir ? aberto : fechado;
+      const dur = Math.round(clamp(Math.abs(ate - de) * 1.6, 360, 620));
+      anim = d.animate({ height: [`${de}px`, `${ate}px`] }, { duration: dur, easing: CURVA_FAQ, fill: 'forwards' });
+      animResp = abrir
+        ? resp.animate({ opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: dur, delay: dur * .25, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'both' })
+        : resp.animate({ opacity: [1, 0] }, { duration: dur * .5, easing: 'ease-out', fill: 'forwards' });
+      const esta = anim;
+      anim.onfinish = () => {
+        if (esta !== anim) return;
+        if (!abrir) d.open = false;
+        anim.cancel(); anim = null;
+        if (animResp) { animResp.cancel(); animResp = null; }
+      };
+    };
+    sum.addEventListener('click', (e) => {
+      e.preventDefault();
+      const abrir = !d.classList.contains('is-aberto');
+      if (abrir) faqs.forEach((o, i) => { if (o !== d && o.classList.contains('is-aberto')) movers[i](false); });
+      mover(abrir);
+    });
+    return mover;
+  });
 
   const nav = $('.nav');
   const waFloat = $('.wa-float');
@@ -476,40 +609,6 @@
 
   function onScroll() {
     const y = scrollY, vh = innerHeight;
-
-    if (!reduce) {
-      // 2 · manifesto
-      const pm = progresso(st.manifesto);
-      raiz.setProperty('--manifesto-wipe', `${(seg(pm, .02, .78) * 100).toFixed(2)}%`);
-      raiz.setProperty('--manifesto-scale', (1 + .05 * pm).toFixed(4));
-
-      // 3 · trilho
-      if (trilho) {
-        const pt = progresso(st.trilho);
-        const viagem = Math.max(0, trilho.scrollWidth - innerWidth);
-        const pr = seg(pt, .04, .96);
-        raiz.setProperty('--rail-x', `${(pr * viagem).toFixed(1)}px`);
-        raiz.setProperty('--rail-meter', pr.toFixed(4));
-      }
-
-      // 4 · POP
-      const pp = progresso(st.pop);
-      const entra = suave(seg(pp, 0, .2));
-      raiz.setProperty('--packet-alpha', seg(pp, 0, .12).toFixed(3));
-      raiz.setProperty('--packet-enter', `${(38 * (1 - entra)).toFixed(2)}px`);
-      raiz.setProperty('--packet-scale', (.78 + .22 * suave(seg(pp, 0, .22))).toFixed(4));
-      raiz.setProperty('--packet-copy-x', `${(40 * (1 - entra)).toFixed(2)}px`);
-      raiz.setProperty('--packet-draw', seg(pp, .18, .42).toFixed(4));
-      raiz.setProperty('--packet-meter', pp.toFixed(4));
-      raiz.setProperty('--packet-cut', suave(seg(pp, .86, .98)).toFixed(4));
-      aplicarFase(Math.min(4, Math.floor(pp * 5)));
-
-      // 5 · frentes
-      const pf = progresso(st.frentes);
-      raiz.setProperty('--season-y', `${(-4 + 8 * pf).toFixed(3)}%`);
-      raiz.setProperty('--season-scale', (1.1 - .045 * pf).toFixed(4));
-      aplicarCapitulo(Math.min(2, Math.floor(pf * 3)));
-    }
 
     // navegação
     const delta = y - lastY;
@@ -532,17 +631,13 @@
   }
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
-  if (reduce) {
-    aplicarFase(4);
-    aplicarCapitulo(0);
-  }
   onScroll();
   iniciarCampo();
 
   let rz;
   window.addEventListener('resize', () => {
     clearTimeout(rz);
-    rz = setTimeout(() => { desenharTudo(); onScroll(); }, 150);
+    rz = setTimeout(() => { desenharTudo(); medirTrilho(); onScroll(); }, 150);
   });
 
   const navLinks = $$('.nav__links a');

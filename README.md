@@ -5,7 +5,7 @@ Site estático (HTML + CSS + JS, sem dependências) de uma página só, montado 
 Para ver, abra `index.html` no navegador.
 
 ## Estrutura
-Tudo fica em `index.html`. A página tem quatro **palcos fixos**: a tela para enquanto a pessoa rola, e o conteúdo se transforma com a rolagem. Entre eles e depois deles vêm seções comuns.
+Tudo fica em `index.html`. A página tem quatro **palcos animados**: cada um toca sozinho quando aparece na tela, sem prender a rolagem e sem a pessoa precisar mexer em nada. Se ela sair e voltar, a animação recomeça. Entre eles e depois deles vêm seções comuns.
 
 Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso da operação → **Etapas da consultoria** (palco) → **O POP que se escreve** (palco) → **Três frentes** (palco) → Método 360 → Qual caminho é o seu → Raio-X → Depoimentos → Podcast → Sobre → Perguntas → Diagnóstico (formulário) → Rodapé.
 
@@ -13,15 +13,16 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
   - Texto à esquerda ("Se tudo passa por você, sua empresa não tem processo. **Tem você.**"), foto da Lizziê à direita com o selo "Parceira oficial Omie".
   - Atrás, traços laranja, rosa e amarelo começam embolados e, nos primeiros segundos, convergem em três fluxos que entram na foto. É o desenho do símbolo da marca. Os traços ficam mais fracos atrás do texto para não atrapalhar a leitura.
   - Uma legenda sobre a foto explica o que está acontecendo: cada cor é uma frente (laranja processos, rosa pessoas, amarelo tecnologia), e a frase muda com a animação ("Hoje, cada tarefa corre para um lado…", "Com método, cada coisa encontra seu caminho…", "Juntas, as três frentes viram uma operação que anda sem depender de você."). Tem barra de progresso e botão "Ver de novo". Os textos ficam em `FASES`, no `main.js`.
-- **Manifesto**: a frase em três tempos aparece em contorno (rascunho) e se preenche de tinta de cima para baixo, com a assinatura da Lizziê.
+- **Manifesto**: a frase em três tempos aparece bem clara (rascunho) e a tinta escreve cada parte sozinha, da esquerda para a direita. Depois entra a assinatura da Lizziê, com foto em retrato.
 - **Etapas da consultoria**:
-  - As 7 etapas são cartões que andam na horizontal enquanto a pessoa rola para baixo.
+  - As 7 etapas são cartões que andam sozinhos na horizontal: param em cada etapa, avançam um cartão e, no fim, voltam ao começo.
+  - Param com o mouse em cima dos cartões, e o botão "Pausar etapas" segura o movimento de vez. Em telas onde todos os cartões cabem, não há movimento e o botão some.
   - O fluxograma de cada cartão vai da bagunça (etapa 1) à ordem (etapa 7).
 - **O POP que se escreve**:
-  - Um POP de exemplo ("Faturamento") se monta sozinho: o fluxograma se desenha, os campos saem de "pendente" e ganham responsável, indicador e data de revisão.
+  - Um POP de exemplo ("Faturamento") se monta sozinho em cerca de 10 segundos: o fluxograma se desenha, os campos saem de "pendente" e ganham responsável, indicador e data de revisão.
   - Os quatro marcos à esquerda acendem em sequência e a linha de status muda.
   - No fim, a "via do dono · aprovar tudo" se destaca do papel pelo picote.
-- **Três frentes**: curvas de nível em paralaxe. Processos, Pessoas e Tecnologia se revezam em destaque conforme a rolagem.
+- **Três frentes**: as curvas de nível do fundo se mexem devagar o tempo todo. Processos, Pessoas e Tecnologia ficam sempre acesos.
 - **O avesso da operação**: diagrama antes/depois desenhado pelo `main.js` (`LAYOUTS`).
   - **Antes**: as seis áreas ligadas ao dono, com avisos de "aguardando você".
   - **Depois**: as mesmas áreas em fluxo, com o dono acompanhando por indicadores.
@@ -30,14 +31,16 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
 - **Qual caminho é o seu**: tabela com Consultoria, Treinamentos, Omie e Método 360 (formato, pra quem, próximo passo). Sem preços.
 - **Raio-X**: 3 abas no formato da marca (a cena, onde escapava, o conserto). Os textos ficam em `CASOS`, no `main.js`.
 - **Formulário**: qualifica pelo ICP do briefing (quem aprova quase tudo, se usa ERP, o que mais trava). Os links "Quero..." já escolhem o assunto.
+- **Perguntas**: abre uma por vez, com a altura animada e o sinal de mais virando menos.
 - **Uma ação principal**: os botões levam a `#diagnostico`. O WhatsApp aparece como alternativa (no formulário, no rodapé e no botão flutuante).
 
 ### Como os palcos funcionam (para quem for mexer)
-- Cada palco é uma `section.stage` alta (240 a 420 `svh`) com um `.pin` dentro, em `position: sticky`.
-- Um único manipulador de rolagem no `main.js` (com `requestAnimationFrame`) calcula o progresso de cada palco, de 0 a 1, e escreve variáveis CSS em `:root` (`--manifesto-wipe`, `--rail-x`, `--packet-*`, `--season-*`). O resto é CSS.
+- Cada palco é uma `section.stage` de altura normal. O manifesto é só CSS: a classe `is-in` dispara as transições.
+- Etapas, POP e curvas usam um `relogio()` no `main.js` (`requestAnimationFrame`) que só anda com a seção visível e escreve variáveis CSS em `:root` (`--rail-x`, `--rail-meter`, `--packet-*`). O tempo de cada um fica no `main.js` (`PARADA`, `PASSO`, `POP_MS`).
+- A rolagem cuida apenas do cabeçalho e do botão flutuante do WhatsApp.
 - O "CONVERGENTE" gigante do rodapé é ajustado pelo `main.js` para ocupar exatamente a largura do conteúdo em qualquer tela.
 - Os desenhos (traços da capa, placas das etapas, fluxograma do POP, curvas de nível) são `<canvas>` gerados com semente fixa, então saem iguais a cada visita.
-- Texto do DOM só é reescrito quando a fase muda (POP e frentes), não a cada quadro.
+- Texto do DOM só é reescrito quando a fase do POP muda, não a cada quadro.
 
 ## Visual
 - **Conceito**: "da bagunça ao fluxo". Cada palco mostra a mesma ideia: o que está embolado na cabeça do dono vira processo.
@@ -60,7 +63,7 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
   - Tom de voz do briefing: direto e acolhedor, com toque mineiro ("pra", "a gente", "tem coisa que se resolve num café").
   - **Sem travessão em nenhum texto visível**, regra da Lizziê.
   - Territórios: o site fala em "a gente/nós" (ConverGente), e a seção Sobre fala em "eu" (Lizziê).
-- **Movimento reduzido**: quem pede menos movimento no sistema (`prefers-reduced-motion`) vê os palcos achatados em seções comuns, com tudo já visível: o POP preenchido, as etapas em grade, as três frentes abertas.
+- **Movimento reduzido**: quem pede menos movimento no sistema (`prefers-reduced-motion`) vê tudo parado e já visível: o manifesto escrito, o POP preenchido, as etapas em grade e as curvas paradas.
 
 ## Fotos
 Convertidas para JPG de 1000x1500, cerca de 100 a 130 KB cada.
