@@ -179,10 +179,17 @@
     'Com método, cada coisa encontra seu caminho: processos, pessoas e tecnologia.',
     'Juntas, as três frentes viram uma operação que anda sem depender de você.',
   ];
-  let faseLeg = 0, progLeg = -1;
-  const legendaFase = (f, prog) => {
+  let faseLeg = 0, progLeg = '';
+  const legendaFase = (f, decorrido) => {
     if (!legenda) return;
-    if (Math.abs(prog - progLeg) > .002) { legenda.style.setProperty('--prog', prog.toFixed(3)); progLeg = prog; }
+    // cada etapa da legenda enche a sua barrinha no ritmo da animação
+    const p = [
+      clamp(decorrido / CAOS_MS),
+      clamp((decorrido - CAOS_MS) / ORDEM_MS),
+      clamp((decorrido - CAOS_MS - ORDEM_MS * .97) / 900),
+    ].map(v => v.toFixed(3));
+    const chave = p.join();
+    if (chave !== progLeg) { progLeg = chave; p.forEach((v, i) => legenda.style.setProperty(`--p${i}`, v)); }
     if (f === faseLeg) return;
     faseLeg = f;
     legenda.dataset.fase = f;
@@ -197,7 +204,7 @@
     // da bagunça à ordem nos primeiros segundos, sem depender da rolagem
     const decorrido = tempo - campoInicio;
     const e = reduce ? 1 : suave(clamp((decorrido - CAOS_MS) / ORDEM_MS));
-    legendaFase(reduce ? 2 : (e < .02 ? 0 : e < .97 ? 1 : 2), reduce ? 1 : clamp(decorrido / (CAOS_MS + ORDEM_MS)));
+    legendaFase(reduce ? 2 : (e < .02 ? 0 : e < .97 ? 1 : 2), reduce ? 1e9 : decorrido);
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = 'round';
     tracos.forEach(tr => {

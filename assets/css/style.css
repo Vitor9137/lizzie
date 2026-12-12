@@ -207,21 +207,30 @@ ul, ol { list-style: none; }
 .hero__lado { position: relative; justify-self: end; display: flex; flex-direction: column; gap: 12px; width: min(100%, calc((100svh - 230px) * .8)); min-width: min(100%, 320px); }
 /* a legenda encosta na foto e avança para o lado de onde chegam os traços */
 .hero__legenda {
-  position: absolute; z-index: 2; left: -56px; right: 20px; bottom: 20px; padding: 14px 16px 16px; background: var(--noite);
-  border: 1.5px solid rgba(244, 241, 236, .3);
+  position: absolute; z-index: 2; left: -110px; right: 16px; bottom: 16px; padding: 16px 20px 18px; background: var(--noite);
+  border: 1.5px solid var(--amarelo);
 }
-.hero__legenda-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
-.hero__legenda-tit { font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--lilas-claro); }
-.hero__rever { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--amarelo); min-height: 28px; white-space: nowrap; }
+.hero__legenda-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.hero__legenda-tit { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--amarelo); }
+.hero__rever { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--lilas-claro); min-height: 32px; white-space: nowrap; }
 .hero__rever:hover { color: var(--off); }
-.hero__cores { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
-.hero__cores li { display: flex; align-items: center; gap: 8px; }
-.hero__cores i { width: 18px; height: 3px; background: var(--laranja); }
-.hero__cores .c-g { background: var(--rosa); } .hero__cores .c-t { background: var(--amarelo); }
-.hero__fase { min-height: 3em; font-size: 14.5px; line-height: 1.45; color: #DCD3E8; transition: opacity .35s; }
+.hero__etapas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.hero__etapas li { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(244, 241, 236, .4); transition: color .4s; white-space: nowrap; }
+.hero__etapas i { display: block; height: 3px; background: rgba(244, 241, 236, .16); position: relative; overflow: hidden; }
+.hero__etapas i::after { content: ""; position: absolute; inset: 0; background: var(--amarelo); transform: scaleX(var(--f, 0)); transform-origin: 0 50%; }
+.hero__etapas li:nth-child(1) i::after { --f: var(--p0); } .hero__etapas li:nth-child(2) i::after { --f: var(--p1); } .hero__etapas li:nth-child(3) i::after { --f: var(--p2); }
+.hero__legenda[data-fase="0"] .hero__etapas li:nth-child(-n+1),
+.hero__legenda[data-fase="1"] .hero__etapas li:nth-child(-n+2),
+.hero__legenda[data-fase="2"] .hero__etapas li { color: var(--off); }
+.hero__fase {
+  min-height: 2.4em; margin-bottom: 14px; color: var(--off); transition: opacity .3s;
+  font-family: var(--display); font-stretch: 88%; font-weight: 600; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.2; text-wrap: balance;
+}
 .hero__fase.is-trocando { opacity: 0; }
-.hero__prog { height: 2px; margin-top: 12px; background: rgba(244, 241, 236, .14); }
-.hero__prog i { display: block; height: 100%; background: var(--amarelo); transform: scaleX(var(--prog, 0)); transform-origin: 0 50%; }
+.hero__cores { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; font-weight: 700; }
+.hero__cores li { display: flex; align-items: center; gap: 8px; }
+.hero__cores i { width: 26px; height: 5px; background: var(--laranja); }
+.hero__cores .c-g { background: var(--rosa); } .hero__cores .c-t { background: var(--amarelo); }
 .hero__foto {
   position: relative; width: 100%; aspect-ratio: 4 / 5;
   border: 1.5px solid rgba(244, 241, 236, .5); background: var(--noite);
@@ -614,6 +623,7 @@ ul, ol { list-style: none; }
   .hero__linha2 { font-size: min(30.5cqw, 150px); }
   .hero__lado { justify-self: start; width: min(100%, 440px); }
   .hero__legenda { position: relative; inset: auto; order: -1; }
+  .hero__etapas li { white-space: normal; letter-spacing: .06em; line-height: 1.35; justify-content: space-between; }
   .pop__wrap { grid-template-columns: 1fr; gap: 20px; }
   .pop__copy .h2 { font-size: clamp(26px, 6.4vw, 40px); margin-bottom: 16px; }
   .marcos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; margin-bottom: 14px; }
