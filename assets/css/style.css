@@ -211,6 +211,7 @@ ul, ol { list-style: none; }
 .hero__rever:hover { color: var(--off); }
 .hero__etapas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .hero__etapas li { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(244, 241, 236, .4); transition: color .4s; white-space: nowrap; }
+.hero__etapas em { font-style: normal; }
 .hero__etapas i { display: block; height: 3px; background: rgba(244, 241, 236, .16); position: relative; overflow: hidden; }
 .hero__etapas i::after { content: ""; position: absolute; inset: 0; background: var(--amarelo); transform: scaleX(var(--f, 0)); transform-origin: 0 50%; }
 .hero__etapas li:nth-child(1) i::after { --f: var(--p0); } .hero__etapas li:nth-child(2) i::after { --f: var(--p1); } .hero__etapas li:nth-child(3) i::after { --f: var(--p2); }
@@ -646,6 +647,11 @@ ul, ol { list-style: none; }
   .hero__linha2 { font-size: min(30.5cqw, 150px); }
   .hero__lado { justify-self: start; width: min(100%, 440px); }
   .hero__legenda { position: relative; inset: auto; order: -1; }
+  /* no celular o cartão do nome sai de cima do rosto e vira faixa sob a foto */
+  .hero__foto { aspect-ratio: auto; }
+  .hero__foto img { height: auto; aspect-ratio: 4 / 5; object-position: 50% 6%; }
+  .hero__foto figcaption { position: static; border: 0; border-top: 1.5px solid rgba(244, 241, 236, .5); }
+  .hero__foto figcaption .hero__selo { align-self: stretch; }
   .hero__etapas li { white-space: normal; letter-spacing: .06em; line-height: 1.35; justify-content: space-between; }
   .pop__wrap { grid-template-columns: 1fr; gap: 20px; }
   .pop__copy .h2 { font-size: clamp(26px, 6.4vw, 40px); margin-bottom: 16px; }
@@ -691,6 +697,19 @@ ul, ol { list-style: none; }
   .hero__meta { gap: 4px 18px; font-size: 9.5px; letter-spacing: .14em; }
   .hero__meta li:nth-child(n+3) { display: none; }
   .hero__btns .btn--vazado { display: none; }
+  .hero__wrap { gap: 32px; }
+  .hero__olho { align-items: flex-start; gap: 10px; font-size: 10px; letter-spacing: .12em; line-height: 1.5; text-wrap: balance; }
+  .hero__tres { margin-top: 4px; }
+  .hero__legenda { padding: 14px 16px 16px; }
+  .hero__legenda-topo { margin-bottom: 10px; }
+  .hero__legenda-tit { font-size: 10px; letter-spacing: .1em; white-space: nowrap; }
+  .hero__rever { letter-spacing: .08em; }
+  .hero__etapas li { white-space: nowrap; letter-spacing: .06em; }
+  .hero__etapas em { display: none; }
+  .hero__fase { min-height: 3.6em; font-size: 19px; text-wrap: pretty; }
+  .hero__cores { justify-content: space-between; gap: 8px 12px; font-size: 14px; }
+  .hero__cores li { gap: 6px; }
+  .hero__cores i { width: 14px; }
   .trilho__cab { grid-template-columns: 1fr; }
   .trilho__setas { margin-top: 16px; }
   .carta { flex-basis: min(78vw, 300px); }
@@ -714,6 +733,11 @@ ul, ol { list-style: none; }
   .footer__topo { justify-self: start; }
   .wa-float { right: 14px; bottom: 14px; }
   .faq details p { padding-right: 0; }
+}
+
+@media (max-width: 360px) {
+  .hero__legenda-tit { white-space: normal; }
+  .hero__etapas li { letter-spacing: .02em; }
 }
 
 @media (max-height: 760px) and (min-width: 901px) {
