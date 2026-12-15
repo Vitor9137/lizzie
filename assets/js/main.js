@@ -11,7 +11,6 @@
   const seg = (p, a, b) => clamp((p - a) / (b - a));
   const suave = (t) => 1 - Math.pow(1 - t, 3);
   const lerp = (a, b, t) => a + (b - a) * t;
-  const vaiVem = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const DPR = Math.min(2, window.devicePixelRatio || 1);
 
   /* ---------- Configuração ---------- */
@@ -108,152 +107,7 @@
   new Set($$('.reveal-img').map(el => el.parentElement)).forEach(p => imgIO.observe(p));
 
   /* =========================================================
-     CANVAS 1 · Capa: traços que saem da bagunça e convergem
-     em três fluxos na foto da Lizziê (o desenho da marca)
-     ========================================================= */
-  const campo = $('.hero__campo');
-  const hero = $('.hero');
-  const heroFoto = $('.hero__foto');
-  let campoDados = null, campoInicio = 0;
-
-  const montarCampo = () => {
-    const { ctx, w, h } = prepararCanvas(campo);
-    const rnd = semente(20110);
-    const n = w < 700 ? 42 : 78;
-    const PTS = 30;
-    const cores = [COR.laranja, COR.rosa, COR.amarelo];
-    const tracos = [];
-    const cr = campo.getBoundingClientRect();
-    const fr = heroFoto ? heroFoto.getBoundingClientRect() : { left: w * .7, top: h * .3, width: 0, height: h * .4 };
-    const vertical = fr.top - cr.top > h * .45;
-    const alvo = vertical
-      ? { vertical, x: fr.left - cr.left + fr.width / 2, y: fr.top - cr.top }
-      : { vertical, x: fr.left - cr.left, y: fr.top - cr.top + fr.height / 2 };
-    for (let i = 0; i < n; i++) {
-      const k = i % 3;
-      // bagunça: passeio aleatório que rebate nas bordas
-      let x = rnd() * w, y = rnd() * h, ang = rnd() * Math.PI * 2;
-      const passo = Math.max(w, h) / 26;
-      const caos = [];
-      for (let j = 0; j < PTS; j++) {
-        caos.push([x, y]);
-        ang += (rnd() - .5) * 1.8;
-        x += Math.cos(ang) * passo; y += Math.sin(ang) * passo;
-        if (x < 0 || x > w) { ang = Math.PI - ang; x = clamp(x, 0, w); }
-        if (y < 0 || y > h) { ang = -ang; y = clamp(y, 0, h); }
-      }
-      // ordem: três fluxos que convergem na foto (ao lado no desktop, abaixo no celular)
-      const o = rnd() * 2 - 1;
-      const ordem = [];
-      for (let j = 0; j < PTS; j++) {
-        const s = j / (PTS - 1);
-        const t = clamp(s / .9);
-        const sm = t * t * (3 - 2 * t);
-        const abre = o * (30 * (1 - sm) + 3);
-        if (alvo.vertical) {
-          const x0 = w * [.18, .5, .82][k];
-          ordem.push([lerp(x0, alvo.x, sm) + abre, lerp(-h * .02, alvo.y + h * .06, s)]);
-        } else {
-          const y0 = h * [.2, .5, .8][k];
-          ordem.push([lerp(-w * .02, alvo.x + w * .06, s), lerp(y0, alvo.y, sm) + abre]);
-        }
-      }
-      tracos.push({ caos, ordem, cor: cores[k], fase: rnd() * 6.28, alfa: .32 + rnd() * .4, largura: 1 + rnd() * 1.2 });
-    }
-    campoDados = { ctx, w, h, tracos, PTS };
-    const txt = $('.hero__texto');
-    if (txt) {
-      const tr = txt.getBoundingClientRect();
-      const mask = alvo.vertical
-        ? (() => { const fim = tr.bottom - cr.top; return `linear-gradient(180deg, rgba(0,0,0,.5) ${fim - 40}px, #000 ${Math.min(alvo.y, fim + 60)}px)`; })()
-        : (() => { const fim = tr.right - cr.left; return `linear-gradient(90deg, rgba(0,0,0,.55) ${fim - tr.width * .5}px, #000 ${fim + 24}px)`; })();
-      campo.style.webkitMaskImage = mask;
-      campo.style.maskImage = mask;
-    }
-  };
-
-  // legenda da capa: explica, em tempo real, o que os traços estão fazendo
-  const CAOS_MS = 2600, ORDEM_MS = 4200;
-  const legenda = $('.hero__legenda');
-  const faseTxt = legenda && $('.hero__fase', legenda);
-  const FASES = [
-    'Hoje, cada tarefa corre para um lado, e tudo acaba voltando para você.',
-    'Com método, cada coisa encontra seu caminho: processos, pessoas e tecnologia.',
-    'Juntas, as três frentes viram uma operação que anda sem depender de você.',
-  ];
-  let faseLeg = 0, progLeg = '';
-  const legendaFase = (f, decorrido) => {
-    if (!legenda) return;
-    // cada etapa da legenda enche a sua barrinha no ritmo da animação
-    const p = [
-      clamp(decorrido / CAOS_MS),
-      clamp((decorrido - CAOS_MS) / ORDEM_MS),
-      clamp((decorrido - CAOS_MS - ORDEM_MS * .97) / 900),
-    ].map(v => v.toFixed(3));
-    const chave = p.join();
-    if (chave !== progLeg) { progLeg = chave; p.forEach((v, i) => legenda.style.setProperty(`--p${i}`, v)); }
-    if (f === faseLeg) return;
-    faseLeg = f;
-    legenda.dataset.fase = f;
-    if (reduce) { faseTxt.textContent = FASES[f]; return; }
-    faseTxt.classList.add('is-trocando');
-    setTimeout(() => { faseTxt.textContent = FASES[faseLeg]; faseTxt.classList.remove('is-trocando'); }, 250);
-  };
-
-  const desenharCampo = (tempo) => {
-    if (!campoDados) return;
-    const { ctx, w, h, tracos, PTS } = campoDados;
-    // da bagunça à ordem nos primeiros segundos, sem depender da rolagem
-    const decorrido = tempo - campoInicio;
-    const e = reduce ? 1 : suave(clamp((decorrido - CAOS_MS) / ORDEM_MS));
-    legendaFase(reduce ? 2 : (e < .02 ? 0 : e < .97 ? 1 : 2), reduce ? 1e9 : decorrido);
-    ctx.clearRect(0, 0, w, h);
-    ctx.lineCap = 'round';
-    tracos.forEach(tr => {
-      const deriva = (1 - e) * 14 + 1.5;
-      ctx.beginPath();
-      let px, py;
-      for (let j = 0; j < PTS; j++) {
-        const [cx, cy] = tr.caos[j];
-        const [ox, oy] = tr.ordem[j];
-        const dx = Math.sin(tempo * .0004 + tr.fase + j * .35) * deriva;
-        const dy = Math.cos(tempo * .00033 + tr.fase + j * .29) * deriva;
-        const x = lerp(cx, ox, e) + dx, y = lerp(cy, oy, e) + dy;
-        if (j === 0) ctx.moveTo(x, y);
-        else ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
-        px = x; py = y;
-      }
-      ctx.strokeStyle = tr.cor;
-      ctx.globalAlpha = tr.alfa * (.62 + .2 * e);
-      ctx.lineWidth = tr.largura;
-      ctx.stroke();
-    });
-    ctx.globalAlpha = 1;
-  };
-
-  let campoVisivel = true, campoLoop = false;
-  const loopCampo = (t) => {
-    desenharCampo(t);
-    if (campoVisivel && !reduce) requestAnimationFrame(loopCampo);
-    else campoLoop = false;
-  };
-  const iniciarCampo = () => {
-    if (campoLoop || reduce) return;
-    campoLoop = true;
-    if (!campoInicio) campoInicio = performance.now();
-    requestAnimationFrame(loopCampo);
-  };
-  const rever = $('.hero__rever');
-  if (rever) {
-    if (reduce) rever.hidden = true;
-    rever.addEventListener('click', () => { campoInicio = performance.now(); iniciarCampo(); });
-  }
-  if (campo) {
-    new IntersectionObserver(([e]) => { campoVisivel = e.isIntersecting; if (campoVisivel) iniciarCampo(); }).observe(hero);
-  }
-
-  /* =========================================================
-     CANVAS 2 · Placas do trilho: fluxograma da bagunça à ordem
+     CANVAS 1 · Placas das etapas: fluxograma da bagunça à ordem
      ========================================================= */
   const ROT_PLACA = ['fig. 01 · como está', 'fig. 02 · quem faz', 'fig. 03 · no papel', 'fig. 04 · onde trava', 'fig. 05 · o que medir', 'fig. 06 · quem assume', 'fig. 07 · rodando'];
   const desenharPlaca = (cv) => {
@@ -313,7 +167,7 @@
   };
 
   /* =========================================================
-     CANVAS 3 · Fluxograma do POP
+     CANVAS 2 · Fluxograma do POP
      ========================================================= */
   const fluxoPop = $('.papel__fluxo');
   const desenharFluxoPop = () => {
@@ -367,7 +221,7 @@
   };
 
   /* =========================================================
-     CANVAS 4 · Curvas de nível das três frentes
+     CANVAS 3 · Curvas de nível das quatro frentes
      ========================================================= */
   const curvas = $('.frentes__curvas');
   let curvasCtx = null, tempoCurvas = 0;
@@ -424,20 +278,19 @@
   const placas = $$('.placa');
   const desenharTudo = () => {
     ajustarPalavra();
-    if (campo) { montarCampo(); desenharCampo(performance.now()); }
     placas.forEach(desenharPlaca);
     desenharFluxoPop();
     prepararCurvas();
     desenharCurvas();
   };
   desenharTudo();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { desenharTudo(); medirTrilho(); onScroll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { desenharTudo(); onScroll(); });
 
   /* =========================================================
      PALCOS: cada um toca sozinho quando aparece na tela
      ========================================================= */
   const stage = (nome) => $(`[data-stage="${nome}"]`);
-  const st = { trilho: stage('trilho'), pop: stage('pop'), frentes: stage('frentes') };
+  const st = { pop: stage('pop'), frentes: stage('frentes') };
 
   // relógio que só anda enquanto toca; quadro(ms) devolve false para encerrar
   const relogio = (quadro) => {
@@ -464,101 +317,6 @@
       if (visto) entrou(); else if (!e.isIntersecting) saiu();
     }), { threshold: [0, .1, .2, .3, .45, .6, .8] }).observe(el);
   };
-
-  // 3 · trilho: carrossel que abre da direita para a esquerda quando entra na tela
-  const trilho = $('.trilho');
-  const setas = $('.trilho__setas');
-  let medirTrilho = () => {};
-  if (trilho) {
-    const [antes, depois] = $$('.trilho__seta');
-    const fim = () => Math.max(0, trilho.scrollWidth - trilho.clientWidth);
-    const passoCarta = () => { const c = trilho.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : trilho.clientWidth; };
-    const atualizar = () => {
-      const f = fim(), x = trilho.scrollLeft;
-      raiz.setProperty('--rail-meter', f ? clamp(x / f).toFixed(4) : '1');
-      if (antes) antes.disabled = x <= 2;
-      if (depois) depois.disabled = x >= f - 2;
-    };
-    medirTrilho = () => { if (setas) setas.hidden = fim() <= 2; atualizar(); };
-    trilho.addEventListener('scroll', atualizar, { passive: true });
-    [antes, depois].forEach(b => b && b.addEventListener('click', () => {
-      trilho.scrollBy({ left: +b.dataset.dir * passoCarta(), behavior: reduce ? 'auto' : 'smooth' });
-    }));
-    trilho.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      e.preventDefault();
-      trilho.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * passoCarta(), behavior: reduce ? 'auto' : 'smooth' });
-    });
-    // arrastar com o mouse (no toque, a rolagem nativa já resolve)
-    let arraste = null;
-    trilho.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      arraste = { x: e.clientX, inicio: trilho.scrollLeft, moveu: false };
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!arraste) return;
-      const dx = e.clientX - arraste.x;
-      if (!arraste.moveu && Math.abs(dx) > 4) { arraste.moveu = true; trilho.classList.add('is-arrastando'); }
-      if (arraste.moveu) trilho.scrollLeft = arraste.inicio - dx;
-    });
-    window.addEventListener('pointerup', () => {
-      if (!arraste) return;
-      const moveu = arraste.moveu; arraste = null;
-      if (!moveu) return;
-      // solta e encaixa no cartão mais próximo
-      const alvo = Math.round(trilho.scrollLeft / passoCarta()) * passoCarta();
-      trilho.classList.remove('is-arrastando');
-      trilho.scrollTo({ left: Math.min(alvo, fim()), behavior: reduce ? 'auto' : 'smooth' });
-    });
-    // passeio automático, uma vez só: vai até a última etapa e volta para a primeira.
-    // Qualquer toque, arraste, roda do mouse ou seta interrompe e a pessoa assume.
-    const IDA = 2300, SEGURA = 450, VOLTA = 1000;
-    let passeio = 0;
-    const fimReal = () => {
-      // offsetLeft ignora o transform da abertura, então dá o fim já com os cartões no lugar
-      const c = trilho.children, est = getComputedStyle(trilho);
-      if (!c.length) return 0;
-      const ult = c[c.length - 1];
-      return Math.max(0, ult.offsetLeft + ult.offsetWidth - c[0].offsetLeft
-        + parseFloat(est.paddingLeft) + parseFloat(est.paddingRight) - trilho.clientWidth);
-    };
-    const pararPasseio = () => {
-      if (!passeio) return;
-      cancelAnimationFrame(passeio); passeio = 0;
-      trilho.classList.remove('is-passeio');
-    };
-    const passear = () => {
-      const f = fimReal();
-      if (f <= 2) return;
-      trilho.classList.add('is-passeio');
-      const t0 = performance.now();
-      const quadro = (agora) => {
-        const t = agora - t0;
-        let x;
-        if (t < IDA) x = f * vaiVem(t / IDA);
-        else if (t < IDA + SEGURA) x = f;
-        else if (t < IDA + SEGURA + VOLTA) x = f * (1 - vaiVem((t - IDA - SEGURA) / VOLTA));
-        else { trilho.scrollLeft = 0; pararPasseio(); return; }
-        trilho.scrollLeft = x;
-        passeio = requestAnimationFrame(quadro);
-      };
-      passeio = requestAnimationFrame(quadro);
-    };
-    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(ev => trilho.addEventListener(ev, pararPasseio, { passive: true }));
-    [antes, depois].forEach(b => b && b.addEventListener('pointerdown', pararPasseio));
-
-    medirTrilho();
-    // abre assim que o topo dos cartões entra na tela, sem precisar parar em cima
-    if (reduce) trilho.classList.add('is-aberto');
-    else new IntersectionObserver((es, o) => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      trilho.classList.add('is-aberto'); o.disconnect();
-      // enquanto os cartões chegam, eles alargam a área rolável: mede de novo no fim
-      setTimeout(medirTrilho, 1600);
-      // o passeio começa enquanto os últimos cartões ainda chegam: vira um movimento só
-      setTimeout(passear, 650);
-    }), { rootMargin: '0px 0px -12% 0px' }).observe(trilho);
-  }
 
   // 4 · POP: fases acendem os marcos em sequência; o texto do DOM só muda quando a fase muda
   const marcos = $$('.marco');
@@ -601,7 +359,7 @@
     vigiar(st.pop, relPop.tocar, relPop.zerar);
   }
 
-  // 5 · frentes: só o fundo se mexe, os três tópicos ficam acesos
+  // 5 · frentes: só o fundo se mexe, os quatro tópicos ficam acesos
   if (curvas && !reduce) {
     const relCurvas = relogio((t) => { desenharCurvas(t); });
     new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) relCurvas.tocar(); else relCurvas.parar(); })).observe(curvas);
@@ -650,6 +408,15 @@
   const waFloat = $('.wa-float');
   const diag = $('#diagnostico');
   const escuros = $$('.escuro');
+  const capa = $('.hero');
+  // capa: leve profundidade com o mouse. Sem mouse, a composição já está completa.
+  if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let pend = false, mx = 0, my = 0;
+    const aplicar = () => { pend = false; capa.style.setProperty('--mx', mx.toFixed(3)); capa.style.setProperty('--my', my.toFixed(3)); };
+    const mover = (x, y) => { mx = x; my = y; if (!pend) { pend = true; requestAnimationFrame(aplicar); } };
+    capa.addEventListener('pointermove', (e) => mover(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1));
+    capa.addEventListener('pointerleave', () => mover(0, 0));
+  }
   // Cabeçalho: some depois de descer um pouco e volta no primeiro movimento para cima.
   // A descida é somada entre quadros, porque rolando devagar cada quadro anda 1 ou 2 px.
   const DESCIDA_PARA_ESCONDER = 24;
@@ -680,12 +447,11 @@
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
   onScroll();
-  iniciarCampo();
 
   let rz;
   window.addEventListener('resize', () => {
     clearTimeout(rz);
-    rz = setTimeout(() => { desenharTudo(); medirTrilho(); onScroll(); }, 150);
+    rz = setTimeout(() => { desenharTudo(); onScroll(); }, 150);
   });
 
   const navLinks = $$('.nav__links a');
