@@ -233,23 +233,39 @@ ul, ol { list-style: none; }
 .manifesto__assina .assinatura { margin: 0; color: var(--tinta); font-size: clamp(28px, 2.8vw, 42px); }
 .manifesto__assina small { font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--tinta-2); }
 
-/* ---------- 5 · Etapas: grade fixa, 4 em cima e 3 embaixo ---------- */
+/* ---------- 5 · Etapas: oito cartões iguais, 7 etapas e o convite ---------- */
 .etapas { background: var(--off); }
-.h2--etapas { max-width: 20ch; font-size: clamp(30px, 4vw, 56px); }
-.etapas__grade { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
-.carta { grid-column: span 3; border: var(--linha); background: var(--papel); display: flex; flex-direction: column; }
-.carta:nth-child(n+5) { grid-column: span 4; }
+.h2--etapas { max-width: 20ch; margin-bottom: clamp(32px, 3.6vw, 48px); }
+.etapas__grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.etapas__grade ol { display: contents; }
+.carta { display: flex; flex-direction: column; border: var(--linha); background: var(--papel); }
 /* entrada em sequência, uma vez: cada fileira se resolve em cerca de 1 s */
 .carta[data-rev] { --d: calc(var(--i) * 90ms); transform: translateY(28px); transition-duration: .6s, .7s; }
-.carta[data-rev]:nth-child(n+5) { --d: calc((var(--i) - 4) * 90ms); }
 .carta[data-rev].is-in { transform: none; }
-.placa { width: 100%; height: 190px; border-bottom: var(--linha); background: var(--off); }
-.carta__corpo { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.carta__n { font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--laranja-txt); }
-.carta__titulo { font-family: var(--display); font-stretch: 80%; font-weight: 750; font-size: 28px; line-height: 1; text-transform: uppercase; }
-.carta__texto { font-size: 15px; line-height: 1.5; color: var(--tinta-2); }
-.carta__entrega { margin-top: auto; padding-top: 12px; border-top: 1px dashed rgba(42, 26, 67, .35); font-size: 14px; font-weight: 600; line-height: 1.4; }
-.carta__entrega span { display: block; margin-bottom: 4px; font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--tinta-2); }
+.placa { padding: 18px 12px; background: var(--tinta); }
+.placa svg { width: 100%; height: auto; aspect-ratio: 300 / 190; }
+.placa .t { fill: none; stroke: var(--off); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .9s ease-out calc(var(--d) + .25s), opacity .1s calc(var(--d) + .25s); }
+.placa .tl, .placa .esc { stroke: var(--tinta); }
+.placa .k { stroke: var(--laranja); }
+.placa .grosso { stroke-width: 11; }
+.placa .lente { fill: rgba(42, 26, 67, .5); stroke: var(--laranja); stroke-width: 7; }
+.placa .p { opacity: 0; transition: opacity .5s ease-out calc(var(--d) + .2s); }
+.is-in .placa .t { stroke-dashoffset: 0; opacity: 1; }
+.is-in .placa .p { opacity: 1; }
+.placa .f { fill: var(--off); } .placa .o { fill: var(--laranja); } .placa .e { fill: var(--tinta); } .placa .dobra { fill: var(--lilas-claro); }
+.placa .b { fill: var(--tinta); stroke: var(--off); stroke-width: 4; }
+.carta__corpo { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 22px; }
+.carta__n { font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--laranja-txt); }
+.carta__titulo { font-family: var(--display); font-stretch: 78%; font-weight: 800; font-size: clamp(24px, 2.2vw, 28.5px); line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.carta__texto { font-size: 16px; line-height: 1.5; color: var(--tinta-2); text-wrap: pretty; }
+.carta__entrega { margin-top: auto; padding-top: 14px; font-size: 16px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.carta__entrega span { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 500; color: var(--tinta-2); }
+.carta--chama { position: relative; isolation: isolate; overflow: hidden; justify-content: flex-end; gap: 8px; padding: 24px 20px 20px; background: var(--tinta); color: var(--off); font-size: 16px; line-height: 1.45; }
+.carta--chama img { position: absolute; z-index: -2; left: 0; top: -20%; width: 100%; height: 128%; max-width: none; object-fit: cover; object-position: 33% 50%; }
+.carta--chama::before { content: ""; position: absolute; z-index: -1; inset: 34% 0 0; background: linear-gradient(rgba(30, 18, 51, 0), rgba(30, 18, 51, .9) 46%, rgba(30, 18, 51, .96)); }
+.carta__convite { font-family: var(--display); font-stretch: 78%; font-weight: 800; font-size: clamp(30px, 2.8vw, 38px); line-height: .95; text-transform: uppercase; }
+.carta--chama .btn { margin-top: 10px; padding: 0 14px; border-color: var(--amarelo); }
+.carta--chama .btn:hover { background: var(--off); border-color: var(--off); color: var(--tinta); }
 /* ---------- 6 · O POP que se escreve ---------- */
 .stage--pop .pin { display: flex; flex-direction: column; justify-content: center; min-height: min(100svh, 920px); padding: clamp(96px, 10vw, 136px) 0 clamp(72px, 8vw, 112px); }
 .pop__wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding-inline: var(--pad); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
@@ -576,10 +592,10 @@ ul, ol { list-style: none; }
   .hero { --h: min(87svh, 62vw); }
   .hero__link { display: none; }
   .hero__acao > p { font-size: 15px; }
-  .carta, .carta:nth-child(n+5) { grid-column: span 6; }
-  .carta:last-child { grid-column: 1 / -1; }
-  .carta[data-rev], .carta[data-rev]:nth-child(n+5) { --d: 0s; }
+  .etapas__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carta[data-rev] { --d: 0s; }
   .carta[data-rev]:nth-child(even) { --d: 90ms; }
+  .carta__titulo { font-size: 30px; }
   .capitulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .capitulo:nth-child(3) { padding-left: 0; border-left: 0; }
   .capitulo:nth-child(n+3) { border-top: var(--linha); margin-top: 20px; }
@@ -644,11 +660,12 @@ ul, ol { list-style: none; }
   .logo { font-size: 20px; }
   .hero { padding-top: 84px; }
   .hero__btns .btn { width: 100%; }
-  .etapas__grade { gap: 14px; }
-  .carta, .carta:nth-child(n+5) { grid-column: 1 / -1; }
+  .etapas__grade { grid-template-columns: 1fr; gap: 16px; }
   .carta[data-rev]:nth-child(even) { --d: 0s; }
-  .placa { height: 150px; }
-  .carta__texto { font-size: 14.5px; }
+  .carta[data-rev] { --i: 0 !important; }
+  .placa svg { max-height: 190px; }
+  .carta--chama { min-height: 118vw; }
+  .carta__convite { font-size: 40px; }
   .cenas__lista { grid-template-columns: 1fr; }
   .cena, .cena + .cena, .cena:nth-child(n+3) { padding: 18px 0 12px; border-left: 0; margin-top: 0; }
   .cena + .cena { border-top: var(--linha); }

@@ -16,9 +16,8 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
   - Nada cobre o rosto.
 - **Manifesto**: a frase em três tempos aparece bem clara (rascunho) e a tinta escreve cada parte sozinha, da esquerda para a direita. Depois entram a foto em retrato e o nome da Lizziê, na fonte dos títulos.
 - **Etapas da consultoria**:
-  - As 7 etapas ficam todas visíveis, em grade fixa: 4 em cima e 3 embaixo no computador, 2 colunas no tablet, empilhadas no celular.
-  - Os cartões entram em sequência, uma vez, quando aparecem na tela (cerca de 1 s por fileira).
-  - O fluxograma de cada cartão vai da bagunça (etapa 1) à ordem (etapa 7).
+  - Oito cartões do mesmo tamanho, todos visíveis: as 7 etapas e um convite com foto para agendar o diagnóstico. São 4 por fileira no computador, 2 no tablet e 1 no celular.
+  - Cada etapa tem um desenho próprio, em `<svg>` dentro do `index.html`: traço claro em fundo roxo, com um detalhe laranja. Ele se desenha uma vez, em cerca de 1 s, quando o cartão entra na tela.
 - **O POP que se escreve**:
   - Um POP de exemplo ("Faturamento") se monta sozinho em cerca de 3 segundos: o fluxograma se desenha, os campos saem de "pendente" e ganham responsável, indicador e data de revisão.
   - Os quatro marcos à esquerda acendem em sequência e a linha de status muda.
@@ -41,7 +40,7 @@ Ordem: Cabeçalho → Capa → **Manifesto** (palco) → As cenas → O avesso d
 - POP e curvas usam um `relogio()` no `main.js` (`requestAnimationFrame`) que só anda com a seção visível e escreve variáveis CSS em `:root` (`--packet-*`). O tempo de cada um fica no `main.js` (`POP_MS`). Regra: cada animação se resolve em 1 a 3 s, no ritmo das entradas do resto do site..
 - A rolagem cuida apenas do cabeçalho e do botão flutuante do WhatsApp.
 - O "CONVERGENTE" gigante do rodapé é ajustado pelo `main.js` para ocupar exatamente a largura do conteúdo em qualquer tela.
-- Os desenhos (placas das etapas, fluxograma do POP, curvas de nível) são `<canvas>` gerados com semente fixa, então saem iguais a cada visita.
+- Os desenhos (fluxograma do POP, curvas de nível) são `<canvas>` gerados com semente fixa, então saem iguais a cada visita.
 - Texto do DOM só é reescrito quando a fase do POP muda, não a cada quadro.
 
 ## Visual
@@ -77,6 +76,7 @@ Convertidas para JPG de 1000x1500, cerca de 100 a 130 KB cada.
 | Assinatura do manifesto | `assets/img/azul-sorriso.jpg` | IMG_0361 |
 | Método 360 | `assets/img/notebook-sorriso.jpg` | IMG_0373 |
 | Raio-X | `assets/img/ampulheta-retrato.jpg` | IMG_0385 |
+| Convite no fim das etapas | `assets/img/celular-sorriso.jpg` (1067x1600) | IMG_0376 |
 | Podcast | `assets/img/prosa-estudio.jpg` (1100x1000) | `materiais-cliente/prosa-foto-1.webp` |
 | Sobre (principal) | `assets/img/cafe-sorriso.jpg` | IMG_0380 |
 | Sobre (detalhe) | `assets/img/bussola.jpg` | IMG_0388 |

@@ -107,66 +107,6 @@
   new Set($$('.reveal-img').map(el => el.parentElement)).forEach(p => imgIO.observe(p));
 
   /* =========================================================
-     CANVAS 1 · Placas das etapas: fluxograma da bagunça à ordem
-     ========================================================= */
-  const ROT_PLACA = ['fig. 01 · como está', 'fig. 02 · quem faz', 'fig. 03 · no papel', 'fig. 04 · onde trava', 'fig. 05 · o que medir', 'fig. 06 · quem assume', 'fig. 07 · rodando'];
-  const desenharPlaca = (cv) => {
-    const ordem = +cv.dataset.ordem;
-    const o = suave(ordem / 6);
-    const { ctx, w, h } = prepararCanvas(cv);
-    const rnd = semente(97 + ordem * 31);
-    ctx.clearRect(0, 0, w, h);
-    const N = 6;
-    const alvo = [[.2, .34], [.5, .34], [.8, .34], [.8, .68], [.5, .68], [.2, .68]];
-    const nos = alvo.map(([ax, ay]) => {
-      const bx = .14 + rnd() * .72, by = .16 + rnd() * .6;
-      return [lerp(bx, ax, o) * w, lerp(by, ay, o) * h];
-    });
-    const nw = w * .17, nh = h * .14;
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = COR.tinta;
-    // fios cruzados da bagunça
-    ctx.globalAlpha = (1 - o) * .55;
-    for (let i = 0; i < 9; i++) {
-      const a = nos[Math.floor(rnd() * N)], b = nos[Math.floor(rnd() * N)];
-      ctx.beginPath();
-      ctx.moveTo(a[0], a[1]);
-      ctx.bezierCurveTo(rnd() * w, rnd() * h, rnd() * w, rnd() * h, b[0], b[1]);
-      ctx.stroke();
-    }
-    // fluxo principal: curvas que endireitam
-    ctx.globalAlpha = .35 + .65 * o;
-    for (let i = 0; i < N - 1; i++) {
-      const [x1, y1] = nos[i], [x2, y2] = nos[i + 1];
-      const torce = (1 - o) * h * .45;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.bezierCurveTo(x1 + (rnd() - .5) * torce, y1 + (rnd() - .5) * torce, x2 + (rnd() - .5) * torce, y2 + (rnd() - .5) * torce, x2, y2);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    // caixas
-    nos.forEach(([x, y], i) => {
-      ctx.beginPath();
-      if (i === 2) {
-        ctx.moveTo(x, y - nh * .75); ctx.lineTo(x + nw * .45, y); ctx.lineTo(x, y + nh * .75); ctx.lineTo(x - nw * .45, y); ctx.closePath();
-      } else {
-        ctx.rect(x - nw / 2, y - nh / 2, nw, nh);
-      }
-      const destaque = (i === 0) || (i === N - 1 && ordem === 6);
-      ctx.fillStyle = i === 0 ? COR.tinta : (destaque ? COR.laranja : COR.papel);
-      ctx.fill();
-      ctx.stroke();
-    });
-    // rótulo de figura
-    ctx.fillStyle = COR.tinta;
-    ctx.globalAlpha = .7;
-    ctx.font = `400 ${Math.max(8.5, w * .03)}px "Martian Mono", monospace`;
-    ctx.fillText(ROT_PLACA[ordem].toUpperCase(), 12, h - 12);
-    ctx.globalAlpha = 1;
-  };
-
-  /* =========================================================
      CANVAS 2 · Fluxograma do POP
      ========================================================= */
   const fluxoPop = $('.papel__fluxo');
@@ -275,10 +215,8 @@
     palavra.style.fontSize = `${tam.toFixed(2)}px`;
   };
 
-  const placas = $$('.placa');
   const desenharTudo = () => {
     ajustarPalavra();
-    placas.forEach(desenharPlaca);
     desenharFluxoPop();
     prepararCurvas();
     desenharCurvas();
